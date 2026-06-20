@@ -1,0 +1,3061 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>BarberLux Pro</title>
+<link rel="manifest" href="data:application/json,%7B%22name%22%3A%22BarberLux%20Pro%22%2C%22short_name%22%3A%22BarberLux%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23070707%22%2C%22theme_color%22%3A%22%23C9A84C%22%7D">
+<meta name="theme-color" content="#070707">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BarberLux">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --black:#070707; --dark:#111; --card:#181818;
+  --card2:#1E1E1E; --border:#252525; --border2:#2E2E2E;
+  --gold:#C9A84C; --gold2:#E8C96A; --gold-dim:rgba(201,168,76,.12);
+  --cream:#F0EBE1; --grey:#666; --grey2:#444; --white:#fff;
+  --green:#3ECF8E; --red:#FF4D4D; --blue:#4D9EFF;
+  --r:6px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--cream);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden}
+input,select,textarea,button{font-family:'Inter',sans-serif}
+img{max-width:100%;display:block}
+
+/* ═══════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════ */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--dark)}
+::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:2px}
+
+/* ═══════════════════════════════════════════
+   UTILITY
+═══════════════════════════════════════════ */
+.hidden{display:none!important}
+.gold{color:var(--gold)}
+.flex{display:flex;align-items:center}
+.gap8{gap:8px}.gap12{gap:12px}.gap16{gap:16px}
+.between{justify-content:space-between}
+.col{flex-direction:column}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card2);border:1px solid var(--gold);color:var(--cream);font-size:13px;padding:12px 20px;border-radius:40px;z-index:9999;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ═══════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════ */
+.header{
+  text-align:center;padding:52px 20px 32px;
+  background:linear-gradient(180deg,#050505 0%,var(--dark) 100%);
+  border-bottom:1px solid var(--border);
+  position:relative;overflow:hidden;
+}
+.header::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:280px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.header-scissors{
+  font-size:22px;letter-spacing:6px;color:var(--gold);margin-bottom:10px;
+  animation:shimmer 3s ease-in-out infinite;
+}
+@keyframes shimmer{0%,100%{opacity:.6}50%{opacity:1}}
+.brand{font-family:'Playfair Display',serif;font-size:clamp(36px,9vw,62px);font-weight:700;color:var(--white);letter-spacing:5px;line-height:1}
+.brand-sub{font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:8px;color:var(--gold);margin-top:6px}
+.divider-line{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px auto;max-width:260px}
+.divider-line::before,.divider-line::after{content:'';flex:1;height:1px}
+.divider-line::before{background:linear-gradient(90deg,transparent,var(--gold))}
+.divider-line::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.header-meta{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;font-size:11px;color:var(--grey);letter-spacing:.5px}
+.header-meta span{display:flex;align-items:center;gap:5px}
+
+/* ═══════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════ */
+.nav-wrap{position:sticky;top:0;z-index:80;background:rgba(7,7,7,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav{display:flex;max-width:760px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{flex-shrink:0;background:none;border:none;color:var(--grey);font-size:11px;font-weight:500;letter-spacing:1.8px;text-transform:uppercase;padding:15px 18px;cursor:pointer;border-bottom:2px solid transparent;transition:all .25s;white-space:nowrap}
+.nav-btn.active,.nav-btn:hover{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* ═══════════════════════════════════════════
+   STEP PROGRESS (müştəri üçün)
+═══════════════════════════════════════════ */
+.step-bar{
+  display:flex;align-items:center;justify-content:center;
+  gap:0;padding:16px 20px;background:var(--dark);border-bottom:1px solid var(--border);
+  max-width:760px;margin:0 auto;
+}
+.step-item{display:flex;align-items:center;gap:0;flex:1;justify-content:center}
+.step-circle{
+  width:32px;height:32px;border-radius:50%;border:1.5px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--grey);
+  transition:all .3s;flex-shrink:0;background:var(--dark);position:relative;z-index:1;
+}
+.step-circle.done{background:var(--gold);border-color:var(--gold);color:var(--black)}
+.step-circle.active{border-color:var(--gold);color:var(--gold)}
+.step-label{font-size:10px;letter-spacing:1px;color:var(--grey);margin-top:4px;text-align:center;white-space:nowrap}
+.step-label.active,.step-label.done{color:var(--gold)}
+.step-connector{flex:1;height:1px;background:var(--border2);max-width:40px}
+.step-connector.done{background:var(--gold)}
+.step-col{display:flex;flex-direction:column;align-items:center}
+
+/* ═══════════════════════════════════════════
+   MAIN + SECTIONS
+═══════════════════════════════════════════ */
+.main{max-width:760px;margin:0 auto;padding:0 16px 120px}
+.section{display:none}
+.section.active{display:block}
+.sec-head{padding:32px 0 20px;text-align:center}
+.eyebrow{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:5px;color:var(--gold);margin-bottom:8px}
+.sec-title{font-family:'Playfair Display',serif;font-size:clamp(22px,5vw,34px);font-weight:600;color:var(--white)}
+.sec-desc{font-size:13px;color:var(--grey);margin-top:8px;line-height:1.6}
+
+/* ═══════════════════════════════════════════
+   CATEGORY FILTER
+═══════════════════════════════════════════ */
+.filter-wrap{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px;scrollbar-width:none}
+.filter-wrap::-webkit-scrollbar{display:none}
+.filter-btn{flex-shrink:0;background:var(--card);border:1px solid var(--border);color:var(--grey);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding:8px 14px;border-radius:40px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.filter-btn.active,.filter-btn:hover{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
+
+/* ═══════════════════════════════════════════
+   SERVICE CARD
+═══════════════════════════════════════════ */
+.services-list{display:flex;flex-direction:column;gap:2px}
+.cat-label{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:4px;color:var(--grey2);padding:14px 4px 6px}
+
+.svc-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  display:flex;align-items:center;padding:14px 16px;gap:14px;
+  cursor:pointer;transition:border-color .25s,transform .15s,background .25s;
+  position:relative;overflow:hidden;
+}
+.svc-card::after{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--gold);transform:scaleY(0);transition:transform .25s;border-radius:3px 0 0 3px;
+}
+.svc-card:hover{border-color:var(--gold);transform:translateX(3px)}
+.svc-card.sel{background:#1A1700;border-color:var(--gold)}
+.svc-card.sel::after,.svc-card:hover::after{transform:scaleY(1)}
+
+.svc-check{
+  width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;font-size:11px;
+  color:transparent;flex-shrink:0;transition:all .25s;
+}
+.svc-card.sel .svc-check{background:var(--gold);border-color:var(--gold);color:var(--black);font-weight:700}
+
+.svc-icon{
+  width:44px;height:44px;border-radius:50%;background:var(--card2);
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+  flex-shrink:0;transition:background .25s;overflow:hidden;
+}
+.svc-icon img{width:44px;height:44px;object-fit:cover;border-radius:50%}
+.svc-card.sel .svc-icon,.svc-card:hover .svc-icon{background:var(--gold)}
+
+.svc-body{flex:1;min-width:0}
+.svc-name{font-weight:600;font-size:14px;color:var(--white);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.svc-desc{font-size:12px;color:var(--grey);margin-top:2px;line-height:1.4}
+.svc-meta{text-align:right;flex-shrink:0}
+.svc-price{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--gold);letter-spacing:1px;line-height:1}
+.svc-unit{font-size:10px;color:var(--grey);letter-spacing:1px}
+.svc-dur{font-size:11px;color:var(--grey);margin-top:2px}
+
+.badge{display:inline-flex;align-items:center;font-size:9px;letter-spacing:.8px;padding:2px 7px;border-radius:2px;font-weight:600}
+.badge-pop{background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.35);color:var(--gold)}
+.badge-hot{background:rgba(255,77,77,.15);border:1px solid rgba(255,77,77,.35);color:#ff6b6b}
+.badge-new{background:rgba(62,207,142,.15);border:1px solid rgba(62,207,142,.35);color:var(--green)}
+
+/* ═══════════════════════════════════════════
+   STYLE GALLERY
+═══════════════════════════════════════════ */
+.style-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:480px){.style-grid{grid-template-columns:repeat(3,1fr)}}
+
+.style-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  overflow:hidden;cursor:pointer;transition:border-color .25s,transform .2s;
+}
+.style-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.style-card.sel{border-color:var(--gold)}
+
+.style-thumb{
+  height:140px;display:flex;align-items:center;justify-content:center;
+  font-size:52px;position:relative;overflow:hidden;
+}
+.style-thumb img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.style-thumb .thumb-icon{position:relative;z-index:1}
+.style-badge-wrap{position:absolute;top:8px;right:8px;z-index:2}
+.sty-badge{font-family:'Bebas Neue',sans-serif;font-size:9px;letter-spacing:1px;padding:3px 8px;border-radius:2px;background:var(--gold);color:var(--black)}
+.style-sel-mark{
+  position:absolute;top:8px;left:8px;z-index:2;
+  width:22px;height:22px;border-radius:50%;background:var(--gold);
+  display:none;align-items:center;justify-content:center;font-size:12px;color:var(--black);font-weight:700;
+}
+.style-card.sel .style-sel-mark{display:flex}
+
+.style-info{padding:10px 12px}
+.style-name{font-weight:600;font-size:13px;color:var(--white)}
+.style-desc{font-size:11px;color:var(--grey);margin-top:2px}
+
+.gradient-1{background:linear-gradient(135deg,#1a1a2e,#16213e)}
+.gradient-2{background:linear-gradient(135deg,#0d1117,#1c1c1c)}
+.gradient-3{background:linear-gradient(135deg,#1a0a00,#2d1b00)}
+.gradient-4{background:linear-gradient(135deg,#0a1a0a,#1a2d1a)}
+.gradient-5{background:linear-gradient(135deg,#1a001a,#2d002d)}
+.gradient-6{background:linear-gradient(135deg,#00111a,#002d2d)}
+
+/* ═══════════════════════════════════════════
+   BOOKING FLOW
+═══════════════════════════════════════════ */
+.booking-summary{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:18px;margin-bottom:18px;
+}
+.sum-title{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:4px;color:var(--gold);margin-bottom:12px}
+.sum-row{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px solid var(--border);color:var(--grey)}
+.sum-row:last-of-type{border-bottom:none}
+.sum-row .lbl{color:var(--cream)}
+.sum-total{display:flex;justify-content:space-between;font-family:'Playfair Display',serif;font-size:18px;color:var(--white);margin-top:12px;padding-top:12px;border-top:1px solid var(--border2)}
+.sum-total .val{color:var(--gold);font-weight:700}
+
+.style-chosen-info{
+  background:var(--card2);border:1px solid var(--border);border-radius:var(--r);
+  padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:12px;
+}
+.sci-thumb{width:48px;height:48px;border-radius:4px;object-fit:cover;background:var(--card);flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:22px}
+.sci-thumb img{width:100%;height:100%;object-fit:cover}
+.sci-body .sci-name{font-weight:600;font-size:14px;color:var(--white)}
+.sci-body .sci-sub{font-size:12px;color:var(--grey);margin-top:2px}
+
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:11px;letter-spacing:1.8px;color:var(--grey);text-transform:uppercase;margin-bottom:6px}
+.form-inp,.form-sel,.form-ta{
+  width:100%;background:var(--card);border:1px solid var(--border2);border-radius:4px;
+  color:var(--cream);font-size:14px;padding:13px 15px;outline:none;
+  transition:border-color .25s;appearance:none;-webkit-appearance:none;
+}
+.form-inp:focus,.form-sel:focus,.form-ta:focus{border-color:var(--gold)}
+.form-inp::placeholder,.form-ta::placeholder{color:var(--grey2)}
+.form-sel option{background:var(--dark);color:var(--cream)}
+.form-ta{resize:vertical;min-height:80px;line-height:1.5}
+
+.time-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:360px){.time-grid{grid-template-columns:repeat(3,1fr)}}
+.time-btn{
+  background:var(--card);border:1px solid var(--border2);border-radius:4px;
+  color:var(--grey);font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;
+  padding:12px 6px;cursor:pointer;transition:all .2s;text-align:center;
+}
+.time-btn:hover{border-color:var(--gold);color:var(--gold)}
+.time-btn.active{background:var(--gold);border-color:var(--gold);color:var(--black);font-weight:700}
+.time-btn.booked{opacity:.28;cursor:not-allowed;pointer-events:none;text-decoration:line-through}
+
+.btn-gold{
+  display:block;width:100%;background:var(--gold);color:var(--black);
+  font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:4px;
+  padding:17px;border:none;border-radius:var(--r);cursor:pointer;
+  margin-top:18px;transition:background .2s,transform .1s;
+}
+.btn-gold:hover{background:var(--gold2)}
+.btn-gold:active{transform:scale(.98)}
+
+.btn-outline{
+  display:block;width:100%;background:transparent;color:var(--gold);
+  font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:3px;
+  padding:14px;border:1px solid var(--gold);border-radius:var(--r);cursor:pointer;
+  margin-top:10px;transition:all .2s;text-align:center;
+}
+.btn-outline:hover{background:var(--gold-dim)}
+
+/* ═══════════════════════════════════════════
+   ABOUT / INFO
+═══════════════════════════════════════════ */
+.info-hero{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:30px 24px;text-align:center;margin-bottom:16px;position:relative;overflow:hidden}
+.info-hero::before{content:'✦';position:absolute;font-size:130px;color:rgba(201,168,76,.03);top:-20px;right:-10px;line-height:1}
+.avatar{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#8B6914);display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 14px;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.bname{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--white)}
+.btitle{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:4px;color:var(--gold);margin:4px 0 12px}
+.bbio{font-size:13px;color:var(--grey);line-height:1.7}
+
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-bottom:16px}
+.stat-box{background:var(--card);border:1px solid var(--border);padding:18px 10px;text-align:center}
+.stat-box:first-child{border-radius:var(--r) 0 0 var(--r)}
+.stat-box:last-child{border-radius:0 var(--r) var(--r) 0}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:34px;color:var(--gold);line-height:1}
+.stat-lbl{font-size:10px;color:var(--grey);margin-top:4px;letter-spacing:.5px}
+
+.info-block{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:12px}
+.iblock-title{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:4px;color:var(--gold);margin-bottom:12px}
+.irow{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-bottom:1px solid var(--border);color:var(--grey)}
+.irow:last-child{border-bottom:none}
+.irow .lbl{color:var(--cream)}
+.clr-green{color:var(--green)} .clr-red{color:var(--red)}
+
+/* ═══════════════════════════════════════════
+   REVIEWS
+═══════════════════════════════════════════ */
+.reviews-grid{display:flex;flex-direction:column;gap:10px}
+.review-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px}
+.rev-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.rev-name{font-weight:600;font-size:14px;color:var(--white)}
+.rev-date{font-size:11px;color:var(--grey)}
+.rev-stars{color:var(--gold);font-size:13px;letter-spacing:1px;margin-bottom:6px}
+.rev-text{font-size:13px;color:var(--grey);line-height:1.6}
+.rev-service{display:inline-block;font-size:10px;letter-spacing:1px;color:var(--gold);background:var(--gold-dim);border:1px solid rgba(201,168,76,.25);padding:2px 8px;border-radius:2px;margin-top:8px}
+
+/* ═══════════════════════════════════════════
+   BOTTOM CTA
+═══════════════════════════════════════════ */
+.bottom-cta{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(7,7,7,.97);backdrop-filter:blur(12px);
+  border-top:1px solid var(--border);
+  padding:12px 20px;display:none;align-items:center;gap:12px;z-index:70;
+}
+.cta-info{flex:1}
+.cta-count{font-size:11px;color:var(--grey);letter-spacing:.5px}
+.cta-total{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);letter-spacing:2px;line-height:1.1}
+.cta-btn{background:var(--gold);color:var(--black);font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:3px;padding:14px 22px;border:none;border-radius:var(--r);cursor:pointer;flex-shrink:0;transition:background .2s}
+.cta-btn:hover{background:var(--gold2)}
+
+/* ═══════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════ */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.88);
+  display:none;align-items:center;justify-content:center;z-index:999;padding:20px;
+}
+.overlay.show{display:flex}
+.modal{
+  background:var(--dark);border:1px solid var(--gold);border-radius:10px;
+  padding:36px 28px;max-width:380px;width:100%;text-align:center;
+  animation:popIn .35s ease;
+}
+@keyframes popIn{from{opacity:0;transform:scale(.9) translateY(16px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-icon{font-size:52px;margin-bottom:14px}
+.modal-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--white);margin-bottom:8px}
+.modal-text{font-size:13px;color:var(--grey);line-height:1.7;margin-bottom:16px}
+.modal-ref{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:4px;color:var(--gold);background:var(--card);border-radius:4px;padding:10px 20px;display:inline-block;margin-bottom:20px}
+.modal-details{background:var(--card2);border-radius:4px;padding:14px;margin-bottom:20px;text-align:left}
+.modal-detail-row{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;color:var(--grey)}
+.modal-detail-row .k{color:var(--cream)}
+.btn-modal{background:none;border:1px solid var(--gold);color:var(--gold);font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:3px;padding:12px 28px;border-radius:4px;cursor:pointer;transition:all .2s;margin:4px}
+.btn-modal:hover{background:var(--gold);color:var(--black)}
+.btn-modal.solid{background:var(--gold);color:var(--black)}
+.btn-modal.solid:hover{background:var(--gold2)}
+
+/* ═══════════════════════════════════════════
+   ADMIN PANEL
+═══════════════════════════════════════════ */
+.admin-login{
+  max-width:360px;margin:60px auto;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:32px 24px;text-align:center;
+}
+.admin-icon{font-size:42px;margin-bottom:12px}
+.admin-login-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--white);margin-bottom:4px}
+.admin-login-sub{font-size:13px;color:var(--grey);margin-bottom:24px}
+
+.admin-wrap{display:none}
+.admin-header{
+  background:var(--card);border-bottom:1px solid var(--border);
+  padding:14px 20px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:60;
+}
+.admin-brand{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:3px;color:var(--gold)}
+.admin-logout{background:none;border:1px solid var(--border2);color:var(--grey);font-size:11px;letter-spacing:1.5px;padding:7px 14px;border-radius:4px;cursor:pointer;transition:all .2s}
+.admin-logout:hover{border-color:var(--red);color:var(--red)}
+
+.admin-tabs{display:flex;gap:2px;background:var(--card2);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.admin-tabs::-webkit-scrollbar{display:none}
+.atab{flex-shrink:0;background:none;border:none;border-bottom:2px solid transparent;color:var(--grey);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding:13px 16px;cursor:pointer;transition:all .25s;white-space:nowrap}
+.atab.active,.atab:hover{color:var(--gold);border-bottom-color:var(--gold)}
+
+.admin-content{max-width:800px;margin:0 auto;padding:24px 16px 80px}
+.asec{display:none}.asec.active{display:block}
+
+.card-box{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:16px}
+.card-box-title{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:4px;color:var(--gold);margin-bottom:16px}
+
+.admin-svc-row{
+  display:flex;align-items:center;gap:10px;padding:12px 14px;
+  background:var(--card2);border:1px solid var(--border);border-radius:4px;
+  margin-bottom:8px;
+}
+.asvc-drag{color:var(--grey2);cursor:grab;font-size:16px;user-select:none}
+.asvc-icon-wrap{width:36px;height:36px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;overflow:hidden}
+.asvc-icon-wrap img{width:100%;height:100%;object-fit:cover}
+.asvc-body{flex:1;min-width:0}
+.asvc-name{font-weight:600;font-size:13px;color:var(--white)}
+.asvc-meta{font-size:11px;color:var(--grey)}
+.asvc-actions{display:flex;gap:6px;flex-shrink:0}
+.abtn{background:none;border:1px solid var(--border2);color:var(--grey);font-size:11px;letter-spacing:1px;padding:5px 10px;border-radius:3px;cursor:pointer;transition:all .2s}
+.abtn:hover{border-color:var(--gold);color:var(--gold)}
+.abtn.danger:hover{border-color:var(--red);color:var(--red)}
+.abtn.success{border-color:var(--green);color:var(--green)}
+.abtn.success:hover{background:rgba(62,207,142,.1)}
+
+.add-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;background:none;border:1px dashed var(--border2);color:var(--gold);
+  font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:3px;
+  padding:14px;border-radius:4px;cursor:pointer;transition:all .2s;margin-top:6px;
+}
+.add-btn:hover{background:var(--gold-dim);border-color:var(--gold)}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.form-row{grid-template-columns:1fr}}
+
+/* note editor */
+.note-day{
+  background:var(--card2);border:1px solid var(--border);border-radius:4px;
+  padding:14px;margin-bottom:8px;
+}
+.note-day-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.note-day-label{font-weight:600;font-size:13px;color:var(--white)}
+.note-day-date{font-size:11px;color:var(--grey)}
+.note-item{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--grey)}
+.note-item:last-child{border-bottom:none}
+.note-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:5px}
+
+/* reservations table */
+.res-table{width:100%;border-collapse:collapse;font-size:12px}
+.res-table th{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:2px;color:var(--gold);padding:10px 8px;border-bottom:1px solid var(--border);text-align:left}
+.res-table td{padding:10px 8px;border-bottom:1px solid var(--border);color:var(--grey);vertical-align:middle}
+.res-table tr:last-child td{border-bottom:none}
+.res-table td .name{color:var(--cream);font-weight:500}
+.status-badge{display:inline-block;font-size:9px;letter-spacing:1px;padding:3px 8px;border-radius:2px;font-weight:600}
+.status-pending{background:rgba(77,158,255,.12);color:var(--blue)}
+.status-done{background:rgba(62,207,142,.12);color:var(--green)}
+.status-cancelled{background:rgba(255,77,77,.12);color:var(--red)}
+
+/* overview stats */
+.ov-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
+@media(min-width:500px){.ov-grid{grid-template-columns:repeat(4,1fr)}}
+.ov-box{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px 14px;text-align:center}
+.ov-num{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--gold);line-height:1}
+.ov-lbl{font-size:10px;color:var(--grey);margin-top:4px;letter-spacing:.5px}
+
+/* image upload */
+.img-upload-zone{
+  border:1.5px dashed var(--border2);border-radius:4px;
+  padding:28px;text-align:center;cursor:pointer;transition:border-color .25s;
+  position:relative;overflow:hidden;
+}
+.img-upload-zone:hover,.img-upload-zone.drag{border-color:var(--gold);background:var(--gold-dim)}
+.img-upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-icon{font-size:32px;margin-bottom:8px}
+.upload-txt{font-size:13px;color:var(--grey)}
+.upload-hint{font-size:11px;color:var(--grey2);margin-top:4px}
+.img-preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.img-prev-item{position:relative;border-radius:4px;overflow:hidden;aspect-ratio:1}
+.img-prev-item img{width:100%;height:100%;object-fit:cover}
+.img-prev-remove{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.7);border:none;color:var(--red);width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+
+/* ═══════════════════════════════════════════
+   TELEGRAM SETTINGS
+═══════════════════════════════════════════ */
+.tg-status{
+  display:flex;align-items:center;gap:8px;
+  background:var(--card2);border-radius:4px;padding:10px 14px;margin-bottom:14px;
+  font-size:13px;
+}
+.tg-dot{width:8px;height:8px;border-radius:50%;background:var(--grey2);flex-shrink:0}
+.tg-dot.ok{background:var(--green);box-shadow:0 0 6px var(--green)}
+.tg-dot.err{background:var(--red)}
+.tg-lbl{color:var(--cream)}
+
+/* ═══════════════════════════════════════════
+   HOUR EDITOR
+═══════════════════════════════════════════ */
+.hour-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.hour-row:last-child{border-bottom:none}
+.hour-day{flex:1;font-size:13px;color:var(--cream)}
+.hour-inp{background:var(--card);border:1px solid var(--border2);border-radius:4px;color:var(--cream);font-size:12px;padding:6px 10px;width:80px;outline:none}
+.hour-inp:focus{border-color:var(--gold)}
+.hour-toggle{width:36px;height:20px;border-radius:10px;background:var(--grey2);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;border:none}
+.hour-toggle.on{background:var(--green)}
+.hour-toggle::after{content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:var(--white);top:3px;left:3px;transition:transform .2s}
+.hour-toggle.on::after{transform:translateX(16px)}
+
+/* edit modal */
+.edit-modal{background:var(--dark);border:1px solid var(--border);border-radius:var(--r);padding:28px 22px;max-width:460px;width:100%;animation:popIn .3s ease;max-height:90vh;overflow-y:auto}
+.edit-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--white);margin-bottom:18px}
+
+/* ═══════════════════════════════════════════
+   SPLASH SCREEN
+═══════════════════════════════════════════ */
+#splash{
+  position:fixed;inset:0;background:var(--black);z-index:99999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity .6s ease;
+}
+#splash.hide{opacity:0;pointer-events:none}
+.splash-scissors{font-size:40px;letter-spacing:8px;color:var(--gold);margin-bottom:16px;animation:splashPulse 1.2s ease-in-out infinite}
+@keyframes splashPulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.1);opacity:1}}
+.splash-brand{font-family:'Playfair Display',serif;font-size:clamp(42px,12vw,72px);font-weight:700;color:var(--white);letter-spacing:6px;overflow:hidden}
+.splash-brand span{display:inline-block;animation:splashLetters .8s ease forwards;opacity:0}
+@keyframes splashLetters{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.splash-sub{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:8px;color:var(--gold);margin-top:10px;animation:fadeIn .8s .7s ease forwards;opacity:0}
+.splash-line{width:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin-top:20px;animation:lineGrow 1s .4s ease forwards}
+@keyframes lineGrow{to{width:200px}}
+@keyframes fadeIn{to{opacity:1}}
+.splash-loading{margin-top:24px;display:flex;gap:6px}
+.splash-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:dotBounce 1.2s ease-in-out infinite}
+.splash-dot:nth-child(2){animation-delay:.2s}
+.splash-dot:nth-child(3){animation-delay:.4s}
+@keyframes dotBounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-10px);opacity:1}}
+
+/* ═══════════════════════════════════════════
+   PARTICLES
+═══════════════════════════════════════════ */
+#particle-canvas{position:absolute;inset:0;pointer-events:none;z-index:0}
+.header{position:relative}
+.header>*:not(#particle-canvas){position:relative;z-index:1}
+
+/* ═══════════════════════════════════════════
+   PAGE TRANSITIONS
+═══════════════════════════════════════════ */
+.section{animation:none}
+.section.fade-in{animation:fadeSlideIn .3s ease forwards}
+@keyframes fadeSlideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════════════════════════════════
+   KONFETTI CANVAS
+═══════════════════════════════════════════ */
+#konfetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:9998;display:none}
+
+/* ═══════════════════════════════════════════
+   SEARCH BAR
+═══════════════════════════════════════════ */
+.search-wrap{position:relative;margin-bottom:14px}
+.search-inp{
+  width:100%;background:var(--card);border:1px solid var(--border2);border-radius:40px;
+  color:var(--cream);font-size:13px;padding:11px 16px 11px 42px;outline:none;
+  transition:border-color .25s;
+}
+.search-inp:focus{border-color:var(--gold)}
+.search-inp::placeholder{color:var(--grey2)}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--grey);font-size:15px;pointer-events:none}
+
+/* ═══════════════════════════════════════════
+   COUNTDOWN TIMER
+═══════════════════════════════════════════ */
+.countdown-wrap{
+  background:linear-gradient(135deg,#1A1700,#0D0D00);
+  border:1px solid var(--gold);border-radius:var(--r);
+  padding:20px;text-align:center;margin-bottom:20px;display:none;
+}
+.cd-label{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:4px;color:var(--gold);margin-bottom:12px}
+.cd-blocks{display:flex;justify-content:center;gap:12px}
+.cd-block{text-align:center}
+.cd-num{font-family:'Bebas Neue',sans-serif;font-size:38px;color:var(--white);line-height:1;min-width:52px;display:inline-block;background:rgba(255,255,255,.04);border-radius:4px;padding:4px 8px}
+.cd-unit{font-size:10px;color:var(--grey);letter-spacing:1px;margin-top:2px}
+.cd-sep{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--gold);align-self:center;margin-top:-8px}
+
+/* ═══════════════════════════════════════════
+   GALLERY
+═══════════════════════════════════════════ */
+.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:4px}
+@media(min-width:500px){.gallery-grid{grid-template-columns:repeat(4,1fr)}}
+.gallery-item{
+  aspect-ratio:1;background:var(--card2);border-radius:4px;overflow:hidden;cursor:pointer;
+  position:relative;border:1px solid var(--border);transition:transform .2s;
+  display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--grey2);
+}
+.gallery-item:hover{transform:scale(1.02)}
+.gallery-item img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.gallery-remove{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.7);border:none;color:var(--red);width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;z-index:2}
+.gallery-lightbox{
+  position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:9000;
+  display:none;align-items:center;justify-content:center;
+}
+.gallery-lightbox.show{display:flex}
+.gallery-lightbox img{max-width:94vw;max-height:90vh;object-fit:contain;border-radius:4px}
+.lightbox-close{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--cream);font-size:28px;cursor:pointer;z-index:1}
+.lightbox-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(201,168,76,.2);border:1px solid var(--gold);color:var(--gold);width:40px;height:40px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:background .2s}
+.lightbox-nav:hover{background:var(--gold-dim)}
+.lightbox-prev{left:12px}.lightbox-next{right:12px}
+
+/* ═══════════════════════════════════════════
+   RESERVATION HISTORY (CLIENT)
+═══════════════════════════════════════════ */
+.res-history-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:10px}
+.rhc-head{display:flex;justify-content:space-between;margin-bottom:8px}
+.rhc-ref{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--gold);letter-spacing:2px}
+.rhc-date{font-size:12px;color:var(--grey)}
+.rhc-svc{font-size:13px;color:var(--cream);margin-bottom:4px}
+.rhc-meta{font-size:12px;color:var(--grey)}
+
+/* ═══════════════════════════════════════════
+   REVENUE CHART (CSS bars)
+═══════════════════════════════════════════ */
+.chart-wrap{padding:8px 0}
+.chart-bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding:0 4px}
+.chart-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.chart-bar{
+  width:100%;border-radius:3px 3px 0 0;background:linear-gradient(180deg,var(--gold2),var(--gold));
+  min-height:4px;transition:height .6s ease;position:relative;cursor:pointer;
+}
+.chart-bar:hover::after{content:attr(data-val)' AZN';position:absolute;top:-24px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--gold);color:var(--cream);font-size:10px;padding:2px 6px;border-radius:3px;white-space:nowrap;font-family:'Bebas Neue',sans-serif;letter-spacing:1px}
+.chart-day-lbl{font-size:10px;color:var(--grey);letter-spacing:.5px;white-space:nowrap}
+.chart-x-axis{height:1px;background:var(--border);margin:0 4px 8px}
+
+/* ═══════════════════════════════════════════
+   TOP SERVICES RANKING
+═══════════════════════════════════════════ */
+.top-svc-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.top-svc-row:last-child{border-bottom:none}
+.top-rank{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--gold);width:24px;text-align:center;flex-shrink:0}
+.top-bar-wrap{flex:1}
+.top-bar-name{font-size:12px;color:var(--cream);margin-bottom:4px}
+.top-bar-bg{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.top-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:3px;transition:width .8s ease}
+.top-count{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--gold);flex-shrink:0}
+
+/* ═══════════════════════════════════════════
+   DAY VIEW TIMELINE
+═══════════════════════════════════════════ */
+.timeline-wrap{position:relative;padding-left:60px}
+.timeline-line{position:absolute;left:44px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--gold),transparent)}
+.tl-item{position:relative;margin-bottom:12px;padding:12px 14px;background:var(--card2);border:1px solid var(--border);border-radius:var(--r)}
+.tl-item.occupied{border-color:var(--gold);background:#1A1700}
+.tl-time{position:absolute;left:-56px;top:14px;font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--grey);letter-spacing:1px;width:48px;text-align:right}
+.tl-dot{position:absolute;left:-9px;top:18px;width:8px;height:8px;border-radius:50%;background:var(--border2);border:2px solid var(--border)}
+.tl-item.occupied .tl-dot{background:var(--gold);border-color:var(--gold)}
+.tl-name{font-weight:600;font-size:13px;color:var(--cream)}
+.tl-svc{font-size:11px;color:var(--grey);margin-top:2px}
+
+/* ═══════════════════════════════════════════
+   REVIEW FORM
+═══════════════════════════════════════════ */
+.star-picker{display:flex;gap:6px;margin:8px 0}
+.star-btn{background:none;border:none;font-size:28px;cursor:pointer;color:var(--grey2);transition:color .15s,transform .15s}
+.star-btn.active,.star-btn:hover{color:var(--gold);transform:scale(1.2)}
+
+/* ═══════════════════════════════════════════
+   ADMIN PENDING REVIEWS
+═══════════════════════════════════════════ */
+.pend-rev-card{background:var(--card2);border:1px solid var(--border);border-radius:4px;padding:14px;margin-bottom:8px}
+.pend-rev-head{display:flex;justify-content:space-between;margin-bottom:6px}
+.pend-rev-actions{display:flex;gap:6px;margin-top:10px}
+
+/* ═══════════════════════════════════════════
+   MONTH FILTER
+═══════════════════════════════════════════ */
+.month-filter-wrap{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none}
+.month-filter-wrap::-webkit-scrollbar{display:none}
+.mf-btn{flex-shrink:0;background:var(--card);border:1px solid var(--border);color:var(--grey);font-size:11px;letter-spacing:1px;padding:6px 12px;border-radius:20px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.mf-btn.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
+
+/* ═══════════════════════════════════════════
+   PRINT STYLES
+═══════════════════════════════════════════ */
+@media print{
+  body{background:white!important;color:black!important}
+  .no-print,.nav-wrap,.bottom-cta,#splash,#admin-panel,.admin-tabs,.admin-header,.admin-logout{display:none!important}
+  .print-only{display:block!important}
+  #print-area{display:block!important}
+  .print-header{font-size:20px;font-weight:bold;text-align:center;margin-bottom:16px;color:black}
+  .print-row{border-bottom:1px solid #ddd;padding:8px 0;font-size:12px;display:flex;gap:12px}
+}
+.print-only{display:none}
+
+/* ═══════════════════════════════════════════
+   KEYBOARD SHORTCUTS HINT
+═══════════════════════════════════════════ */
+.kbd-hint{
+  position:fixed;bottom:16px;right:16px;z-index:9000;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:16px 18px;font-size:11px;color:var(--grey);line-height:1.8;
+  display:none;box-shadow:0 8px 32px rgba(0,0,0,.6);
+}
+.kbd-hint.show{display:block}
+.kbd{background:var(--card2);border:1px solid var(--border2);border-radius:3px;padding:1px 6px;font-family:monospace;font-size:11px;color:var(--cream)}
+
+/* ═══════════════════════════════════════════
+   SCARD HOVER GRADIENT (enhanced)
+═══════════════════════════════════════════ */
+.svc-card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 0% 50%,rgba(201,168,76,.06) 0%,transparent 70%);
+  opacity:0;transition:opacity .3s;pointer-events:none;
+}
+.svc-card:hover::before,.svc-card.sel::before{opacity:1}
+
+/* ═══════════════════════════════════════════
+   RES DETAIL MODAL
+═══════════════════════════════════════════ */
+.res-detail-section{margin-bottom:14px}
+.res-detail-label{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:8px}
+
+</style>
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div id="splash">
+  <div class="splash-scissors">✦ ✂ ✦</div>
+  <div class="splash-brand">
+    <span style="animation-delay:.05s">B</span><span style="animation-delay:.1s">A</span><span style="animation-delay:.15s">R</span><span style="animation-delay:.2s">B</span><span style="animation-delay:.25s">E</span><span style="animation-delay:.3s">R</span><span style="animation-delay:.4s">L</span><span style="animation-delay:.45s">U</span><span style="animation-delay:.5s">X</span>
+  </div>
+  <div class="splash-line"></div>
+  <div class="splash-sub">Premium Bərbər Salonu</div>
+  <div class="splash-loading" style="margin-top:28px">
+    <div class="splash-dot"></div><div class="splash-dot"></div><div class="splash-dot"></div>
+  </div>
+</div>
+
+<!-- KONFETTI CANVAS -->
+<canvas id="konfetti-canvas"></canvas>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ██████████████████████████████████████
+     CLIENT SIDE
+██████████████████████████████████████ -->
+<div id="client-side">
+
+<!-- HEADER -->
+<div class="header" id="cl-header">
+  <canvas id="particle-canvas"></canvas>
+  <div class="header-scissors">✦ ✂ ✦</div>
+  <div class="brand" id="h-brand">BARBERLUX</div>
+  <div class="brand-sub" id="h-sub">Premium Bərbər Salonu</div>
+  <div class="divider-line"><span style="color:var(--gold);font-size:7px">◆</span></div>
+  <div class="header-meta">
+    <span>📍 <span id="h-addr">Nizami küç. 45, Bakı</span></span>
+    <span>📞 <span id="h-phone">+994 50 123 45 67</span></span>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-wrap">
+  <div class="nav" id="client-nav">
+    <button class="nav-btn active" onclick="clTab('services')">Xidmətlər</button>
+    <button class="nav-btn" onclick="clTab('styles')">Saç Stilləri</button>
+    <button class="nav-btn" onclick="clTab('booking')">Rezervasiya</button>
+    <button class="nav-btn" onclick="clTab('about')">Haqqımızda</button>
+    <button class="nav-btn" onclick="clTab('gallery')">Qalereya</button>
+  </div>
+</div>
+
+<!-- STEP BAR (only on services/styles/booking) -->
+<div id="step-bar" class="step-bar" style="display:none">
+  <div class="step-item">
+    <div class="step-col">
+      <div class="step-circle active" id="sc1">1</div>
+      <div class="step-label active" id="sl1">XİDMƏT</div>
+    </div>
+  </div>
+  <div class="step-connector" id="scon1"></div>
+  <div class="step-item">
+    <div class="step-col">
+      <div class="step-circle" id="sc2">2</div>
+      <div class="step-label" id="sl2">STİL</div>
+    </div>
+  </div>
+  <div class="step-connector" id="scon2"></div>
+  <div class="step-item">
+    <div class="step-col">
+      <div class="step-circle" id="sc3">3</div>
+      <div class="step-label" id="sl3">REZERVASİYA</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- ── TAB: SERVICES ── -->
+<div id="cl-services" class="section active">
+  <div class="sec-head">
+    <div class="eyebrow">Kataloq</div>
+    <div class="sec-title">Xidmətlərimiz</div>
+    <div class="sec-desc">Xidmət seçib növbəti addıma keçin</div>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" class="search-inp" id="svc-search" placeholder="Xidmət axtar..." oninput="searchServices(this.value)">
+  </div>
+  <div class="filter-wrap" id="filter-wrap">
+    <button class="filter-btn active" onclick="filterCat('all',this)">Hamısı</button>
+  </div>
+  <div class="services-list" id="services-list"></div>
+  <div style="margin-top:20px;text-align:center">
+    <button class="btn-gold" onclick="goToStyles()" id="next-to-styles" style="display:none">STİL SEÇİMİNƏ KEÇ →</button>
+  </div>
+</div>
+
+<!-- ── TAB: STYLES ── -->
+<div id="cl-styles" class="section">
+  <div class="sec-head">
+    <div class="eyebrow">İlham Al</div>
+    <div class="sec-title">Saç Stilləri</div>
+    <div class="sec-desc">Stil seçəndə avtomatik rezervasiyaya keçəcəksiniz</div>
+  </div>
+  <div class="style-grid" id="styles-grid"></div>
+  <div style="margin-top:20px;text-align:center">
+    <button class="btn-outline" onclick="goToBookingSkip()">Stili sonra seçəcəyəm →</button>
+  </div>
+</div>
+
+<!-- ── TAB: BOOKING ── -->
+<div id="cl-booking" class="section">
+  <div class="sec-head">
+    <div class="eyebrow">Yer Ayırt</div>
+    <div class="sec-title">Rezervasiya</div>
+  </div>
+  <div id="bk-summary" class="booking-summary">
+    <div class="sum-title">SİFARİŞ XÜLASƏSİ</div>
+    <div id="bk-svc-rows"><div style="font-size:13px;color:var(--grey);padding:4px 0">Seçilmiş xidmət yoxdur</div></div>
+    <div class="sum-total"><span>Cəmi</span><span class="val" id="bk-total">0 AZN</span></div>
+  </div>
+  <div id="bk-style-info" class="style-chosen-info hidden">
+    <div class="sci-thumb" id="bk-style-thumb">💈</div>
+    <div class="sci-body">
+      <div class="sci-name" id="bk-style-name">Seçilmiş stil</div>
+      <div class="sci-sub">Bərbərə göstəriləcək</div>
+    </div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Ad Soyad</label>
+    <input type="text" class="form-inp" id="bk-name" placeholder="Əli Məmmədov">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Telefon</label>
+    <input type="tel" class="form-inp" id="bk-phone" placeholder="+994 50 000 00 00">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Tarix</label>
+    <input type="date" class="form-inp" id="bk-date" onchange="loadBookedTimes()">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Vaxt</label>
+    <div class="time-grid" id="time-grid"></div>
+    <div style="font-size:11px;color:var(--grey);margin-top:6px;letter-spacing:.5px">🔴 Xəttli saatlar doludur</div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Əlavə Qeyd</label>
+    <textarea class="form-ta" id="bk-note" placeholder="Xüsusi istəklərinizi yazın..."></textarea>
+  </div>
+  <!-- Countdown timer (shown after booking) -->
+  <div class="countdown-wrap" id="cd-wrap">
+    <div class="cd-label">GÖRÜŞƏ QƏDƏR QALAN VAXT</div>
+    <div class="cd-blocks">
+      <div class="cd-block"><div class="cd-num" id="cd-h">00</div><div class="cd-unit">SAAT</div></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-block"><div class="cd-num" id="cd-m">00</div><div class="cd-unit">DƏQİQƏ</div></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-block"><div class="cd-num" id="cd-s">00</div><div class="cd-unit">SANİYƏ</div></div>
+    </div>
+  </div>
+
+  <button class="btn-gold" onclick="submitBooking()">🔒 REZERVASİYANI TƏSDİQLƏ</button>
+  <button class="btn-outline" onclick="clTab('services')">← Geri qayıt</button>
+</div>
+
+<!-- ── TAB: ABOUT ── -->
+<div id="cl-about" class="section">
+  <div class="sec-head"><div class="eyebrow">Biz Kimik</div><div class="sec-title">Haqqımızda</div></div>
+  <div class="info-hero">
+    <div class="avatar" id="about-avatar">💈</div>
+    <div class="bname" id="about-name">Rauf Əliyev</div>
+    <div class="btitle" id="about-title">Baş Bərbər & Salon Sahibi</div>
+    <div class="bbio" id="about-bio">12 illik peşəkar təcrübəsi olan Rauf Əliyev, İstanbul və Londonda beynəlxalq kurslar keçmiş, müasir və klassik saç sənətini birləşdirən ustaddır.</div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="s-exp">12+</div><div class="stat-lbl">İl Təcrübə</div></div>
+    <div class="stat-box"><div class="stat-num" id="s-cust">5K+</div><div class="stat-lbl">Müştəri</div></div>
+    <div class="stat-box"><div class="stat-num" id="s-rate">4.9</div><div class="stat-lbl">★ Reytinq</div></div>
+  </div>
+  <div class="info-block">
+    <div class="iblock-title">İŞ SAATLARI</div>
+    <div id="hours-display"></div>
+  </div>
+  <div class="info-block">
+    <div class="iblock-title">ƏLAQƏ</div>
+    <div class="irow"><span class="lbl">📍 Ünvan</span><span id="c-addr">Nizami küç. 45, Bakı</span></div>
+    <div class="irow"><span class="lbl">📞 Telefon</span><span id="c-phone">+994 50 123 45 67</span></div>
+    <div class="irow"><span class="lbl">📱 WhatsApp</span><span id="c-wa">+994 50 123 45 67</span></div>
+    <div class="irow"><span class="lbl">📸 Instagram</span><span id="c-ig">@barberlux.baku</span></div>
+  </div>
+  <div class="info-block">
+    <div class="iblock-title">ÖDƏNIŞ ÜSULLARI</div>
+    <div class="irow"><span class="lbl">💳 Kart</span><span class="clr-green">Qəbul edilir</span></div>
+    <div class="irow"><span class="lbl">💵 Nağd</span><span class="clr-green">Qəbul edilir</span></div>
+    <div class="irow"><span class="lbl">📲 M10 / PAYME</span><span class="clr-green">Qəbul edilir</span></div>
+  </div>
+</div>
+
+<!-- ── TAB: GALLERY ── -->
+<div id="cl-gallery" class="section">
+  <div class="sec-head"><div class="eyebrow">Portfolio</div><div class="sec-title">İşlərimiz</div><div class="sec-desc">Bərbərimizin son işlərindən seçmələr</div></div>
+  <div class="gallery-grid" id="client-gallery-grid">
+    <div class="gallery-item">📸</div>
+    <div class="gallery-item">✂️</div>
+    <div class="gallery-item">💈</div>
+  </div>
+  <div id="gallery-empty" style="text-align:center;padding:40px 20px;color:var(--grey);font-size:13px;display:none">Admin hələ şəkil əlavə etməyib</div>
+</div>
+
+</div><!-- /main -->
+
+<!-- BOTTOM CTA -->
+<div class="bottom-cta" id="bottom-cta">
+  <div class="cta-info">
+    <div class="cta-count" id="cta-cnt">0 xidmət</div>
+    <div class="cta-total" id="cta-tot">0 AZN</div>
+  </div>
+  <button class="cta-btn" onclick="goToStyles()">STİL SEÇ →</button>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="overlay" id="success-modal">
+  <div class="modal">
+    <div class="modal-icon">✅</div>
+    <div class="modal-title">Rezervasiya Alındı!</div>
+    <div class="modal-text">Sifariş nömrəniz:</div>
+    <div class="modal-ref" id="m-ref">BL-0001</div>
+    <div class="modal-details" id="m-details"></div>
+    <div class="modal-text" id="m-tg-note">Tezliklə WhatsApp/Telegram üzərindən əlaqə saxlayacağıq.</div>
+    <button class="btn-modal solid" onclick="closeSuccessModal()">BAĞLA</button>
+  </div>
+</div>
+
+</div><!-- /client-side -->
+
+<!-- ██████████████████████████████████████
+     ADMIN LOGIN
+██████████████████████████████████████ -->
+<div id="admin-login-page" class="hidden">
+  <div class="main">
+    <div class="admin-login">
+      <div class="admin-icon">🔐</div>
+      <div class="admin-login-title">Admin Panel</div>
+      <div class="admin-login-sub">Daxil olmaq üçün şifrəni daxil edin</div>
+      <div class="form-group">
+        <label class="form-label">Şifrə</label>
+        <input type="password" class="form-inp" id="admin-pw" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()">
+      </div>
+      <button class="btn-gold" onclick="adminLogin()">DAXİL OL</button>
+      <button class="btn-outline" onclick="backToClient()" style="margin-top:10px">← Geri qayıt</button>
+    </div>
+  </div>
+</div>
+
+<!-- ██████████████████████████████████████
+     ADMIN PANEL
+██████████████████████████████████████ -->
+<div id="admin-panel" class="hidden">
+
+<div class="admin-header">
+  <div class="admin-brand">✂ BarberLux Admin</div>
+  <button class="admin-logout" onclick="adminLogout()">ÇIXIŞ</button>
+</div>
+
+<div class="admin-tabs">
+  <button class="atab active" onclick="adminTab('overview')">📊 İcmal</button>
+  <button class="atab" onclick="adminTab('reservations')">📅 Rezervasiyalar</button>
+  <button class="atab" onclick="adminTab('services')">✂ Xidmətlər</button>
+  <button class="atab" onclick="adminTab('styles')">💈 Stillər</button>
+  <button class="atab" onclick="adminTab('notes')">📝 Qeydlər</button>
+  <button class="atab" onclick="adminTab('hours')">⏰ İş Saatları</button>
+  <button class="atab" onclick="adminTab('settings')">⚙ Ayarlar</button>
+  <button class="atab" onclick="adminTab('telegram')">📨 Telegram</button>
+  <button class="atab" onclick="adminTab('gallery')">🖼 Qalereya</button>
+  <button class="atab" onclick="adminTab('pendrev')">💬 Rəylər</button>
+  <button class="atab" onclick="adminTab('dayview')">📆 Gün Görünüşü</button>
+</div>
+
+<div class="admin-content">
+
+  <!-- OVERVIEW -->
+  <div class="asec active" id="asec-overview">
+    <div class="ov-grid">
+      <div class="ov-box"><div class="ov-num" id="ov-today">0</div><div class="ov-lbl">Bu gün rezerv.</div></div>
+      <div class="ov-box"><div class="ov-num" id="ov-week">0</div><div class="ov-lbl">Bu həftə</div></div>
+      <div class="ov-box"><div class="ov-num" id="ov-total">0</div><div class="ov-lbl">Ümumi</div></div>
+      <div class="ov-box"><div class="ov-num" id="ov-rev">0</div><div class="ov-lbl">AZN (bu ay)</div></div>
+    </div>
+    <div class="card-box">
+      <div class="card-box-title">SON REZERVASİYALAR</div>
+      <div id="ov-recent-res"></div>
+    </div>
+    <div class="card-box">
+      <div class="card-box-title">BU GÜNÜN QEYDLƏRİ</div>
+      <div id="ov-today-notes"></div>
+    </div>
+    <div class="card-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="card-box-title" style="margin:0">MÜŞTƏRİ ANALİTİKASI</div>
+        <div class="search-wrap" style="margin:0;max-width:200px">
+          <span class="search-icon" style="font-size:12px">🔍</span>
+          <input type="text" class="search-inp" id="cust-search" placeholder="Nömrə axtar..." oninput="renderCustomerStats(this.value)" style="padding:8px 12px 8px 34px;font-size:12px">
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="res-table">
+          <thead>
+            <tr><th>TELEFON</th><th>AD</th><th>GƏLİŞ SAYI</th><th>SEVİMLİ STİL</th><th>SON TARİX</th><th>CƏMİ XƏRC</th></tr>
+          </thead>
+          <tbody id="cust-stats-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESERVATIONS -->
+  <div class="asec" id="asec-reservations">
+    <div class="card-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <div class="card-box-title" style="margin:0">BÜTÜN REZERVASİYALAR</div>
+        <div style="display:flex;gap:6px">
+          <button class="abtn success" onclick="exportCSV()">⬇ CSV</button>
+          <button class="abtn danger" onclick="clearAllReservations()">Hamısını sil</button>
+        </div>
+      </div>
+      <div class="month-filter-wrap" id="month-filter-wrap"></div>
+      <div style="overflow-x:auto">
+        <table class="res-table">
+          <thead>
+            <tr><th>#</th><th>AD</th><th>TELEFON</th><th>TARİX</th><th>SAAT</th><th>XİDMƏTLƏR</th><th>STİL</th><th>CƏMİ</th><th>STATUS</th><th></th></tr>
+          </thead>
+          <tbody id="res-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SERVICES ADMIN -->
+  <div class="asec" id="asec-services">
+    <div class="card-box">
+      <div class="card-box-title">XİDMƏTLƏR İDARƏETMƏSİ</div>
+      <div id="admin-svc-list"></div>
+      <button class="add-btn" onclick="openAddService()">+ YENİ XİDMƏT ƏLAVƏ ET</button>
+    </div>
+  </div>
+
+  <!-- STYLES ADMIN -->
+  <div class="asec" id="asec-styles">
+    <div class="card-box">
+      <div class="card-box-title">SAÇ STİLLƏRİ İDARƏETMƏSİ</div>
+      <div id="admin-style-list"></div>
+      <button class="add-btn" onclick="openAddStyle()">+ YENİ STİL ƏLAVƏ ET</button>
+    </div>
+  </div>
+
+  <!-- NOTES -->
+  <div class="asec" id="asec-notes">
+    <div class="card-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="card-box-title" style="margin:0">GÜN QEYDLƏRİ</div>
+        <button class="add-btn" style="width:auto;padding:8px 14px;margin:0" onclick="openAddNote()">+ Qeyd Əlavə Et</button>
+      </div>
+      <div id="notes-list"></div>
+    </div>
+  </div>
+
+  <!-- HOURS -->
+  <div class="asec" id="asec-hours">
+    <div class="card-box">
+      <div class="card-box-title">İŞ SAATLARI</div>
+      <div id="hours-editor"></div>
+      <button class="btn-gold" onclick="saveHours()" style="margin-top:16px">SAXLA</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="asec" id="asec-settings">
+    <div class="card-box">
+      <div class="card-box-title">SALON MƏLUMATLARı</div>
+      <div class="form-group"><label class="form-label">Salon Adı</label><input type="text" class="form-inp" id="set-name" placeholder="BarberLux"></div>
+      <div class="form-group"><label class="form-label">Alt Başlıq</label><input type="text" class="form-inp" id="set-sub" placeholder="Premium Bərbər Salonu"></div>
+      <div class="form-group"><label class="form-label">Ünvan</label><input type="text" class="form-inp" id="set-addr" placeholder="Nizami küç. 45, Bakı"></div>
+      <div class="form-group"><label class="form-label">Telefon</label><input type="text" class="form-inp" id="set-phone" placeholder="+994 50 123 45 67"></div>
+      <div class="form-group"><label class="form-label">WhatsApp</label><input type="text" class="form-inp" id="set-wa" placeholder="+994 50 123 45 67"></div>
+      <div class="form-group"><label class="form-label">Instagram</label><input type="text" class="form-inp" id="set-ig" placeholder="@barberlux.baku"></div>
+    </div>
+    <div class="card-box">
+      <div class="card-box-title">BƏRBƏR PROFİLİ</div>
+      <div class="form-group"><label class="form-label">Ad Soyad</label><input type="text" class="form-inp" id="set-bname" placeholder="Rauf Əliyev"></div>
+      <div class="form-group"><label class="form-label">Vəzifə</label><input type="text" class="form-inp" id="set-btitle" placeholder="Baş Bərbər & Salon Sahibi"></div>
+      <div class="form-group"><label class="form-label">Bio</label><textarea class="form-ta" id="set-bbio"></textarea></div>
+      <div class="form-group"><label class="form-label">Təcrübə</label><input type="text" class="form-inp" id="set-exp" placeholder="12+"></div>
+      <div class="form-group"><label class="form-label">Müştəri sayı</label><input type="text" class="form-inp" id="set-cust" placeholder="5K+"></div>
+      <div class="form-group"><label class="form-label">Reytinq</label><input type="text" class="form-inp" id="set-rate" placeholder="4.9"></div>
+      <div class="form-group">
+        <label class="form-label">Profil Şəkli</label>
+        <div class="img-upload-zone" onclick="triggerUpload('upload-avatar')">
+          <input type="file" id="upload-avatar" accept="image/*" onchange="handleAvatarUpload(event)">
+          <div class="upload-icon">🖼️</div>
+          <div class="upload-txt">Şəkil yükləyin</div>
+          <div class="upload-hint">JPG, PNG — maks. 5MB</div>
+        </div>
+        <img id="avatar-preview" src="" style="display:none;width:80px;height:80px;border-radius:50%;object-fit:cover;margin-top:10px;border:2px solid var(--gold)">
+      </div>
+    </div>
+    <div class="card-box">
+      <div class="card-box-title">ŞİFRƏ DƏYİŞDİR</div>
+      <div class="form-group"><label class="form-label">Yeni Şifrə</label><input type="password" class="form-inp" id="set-pw" placeholder="Yeni şifrə"></div>
+      <div class="form-group"><label class="form-label">Şifrəni Təsdiqlə</label><input type="password" class="form-inp" id="set-pw2" placeholder="Yenidən daxil edin"></div>
+    </div>
+    <button class="btn-gold" onclick="saveSettings()">DEYİŞİKLİKLƏRİ SAXLA</button>
+  </div>
+
+  <!-- TELEGRAM -->
+  <div class="asec" id="asec-telegram">
+    <div class="card-box">
+      <div class="card-box-title">TELEGRAM İNTEQRASİYASI</div>
+      <div class="tg-status">
+        <div class="tg-dot" id="tg-dot"></div>
+        <div class="tg-lbl" id="tg-status-lbl">Qoşulmayıb</div>
+      </div>
+      <div class="form-group"><label class="form-label">Bot Token</label><input type="text" class="form-inp" id="tg-token" placeholder="123456789:ABCdef..."></div>
+      <div class="form-group"><label class="form-label">Chat ID</label><input type="text" class="form-inp" id="tg-chatid" placeholder="-100xxxxxxx"></div>
+      <div style="background:var(--card2);border-radius:4px;padding:14px;margin-bottom:14px;font-size:12px;color:var(--grey);line-height:1.7">
+        <b style="color:var(--cream)">Necə əldə etmək olar:</b><br>
+        1. Telegram-da <b style="color:var(--gold)">@BotFather</b>-a yazın → /newbot<br>
+        2. Adını verin → <b style="color:var(--gold)">Bot Token</b>-i kopyalayın<br>
+        3. Botunuzu qrupa əlavə edin → adminlik verin<br>
+        4. <b style="color:var(--gold)">@userinfobot</b>-dan Chat ID alın
+      </div>
+      <button class="btn-gold" onclick="saveTelegram()" style="margin-bottom:10px">SAXLA & YOXLA</button>
+      <button class="btn-outline" onclick="testTelegram()">TEST MESAJ GÖNDƏR</button>
+    </div>
+  </div>
+
+  <!-- GALLERY ADMIN -->
+  <div class="asec" id="asec-gallery">
+    <div class="card-box">
+      <div class="card-box-title">QALEREYAya ŞƏKİL ƏLAVƏ ET</div>
+      <div class="img-upload-zone" id="gallery-upload-zone">
+        <input type="file" id="gallery-file-inp" accept="image/*" multiple onchange="handleGalleryUpload(event)">
+        <div class="upload-icon">📸</div>
+        <div class="upload-txt">Şəkillər seçin (çoxlu seçim mümkündür)</div>
+        <div class="upload-hint">JPG, PNG — hər biri maks. 5MB</div>
+      </div>
+      <div class="gallery-grid" id="admin-gallery-grid" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- PENDING REVIEWS ADMIN -->
+  <div class="asec" id="asec-pendrev">
+    <div class="card-box">
+      <div class="card-box-title">GÖZLƏYƏn RƏYLƏR</div>
+      <div id="pending-reviews-list"></div>
+    </div>
+    <div class="card-box">
+      <div class="card-box-title">TƏSDİQLƏNMİŞ RƏYLƏR</div>
+      <div id="approved-reviews-list"></div>
+    </div>
+  </div>
+
+  <!-- DAY VIEW -->
+  <div class="asec" id="asec-dayview">
+    <div class="card-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+        <div class="card-box-title" style="margin:0">GÜNÜN TİMELINE</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="date" class="form-inp" id="dv-date" style="width:auto;padding:8px 12px;font-size:12px" onchange="renderDayView()">
+          <button class="abtn success" onclick="printDayView()">🖨 Çap Et</button>
+          <button class="abtn" onclick="exportCSV()">⬇ CSV</button>
+        </div>
+      </div>
+      <!-- Revenue mini chart -->
+      <div style="margin-bottom:20px">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:10px">7 GÜNLÜK GƏLİR (AZN)</div>
+        <div class="chart-x-axis"></div>
+        <div class="chart-bars" id="rev-chart-bars"></div>
+        <div style="display:flex;gap:6px;padding:0 4px" id="rev-chart-labels"></div>
+      </div>
+      <!-- Top services -->
+      <div style="margin-bottom:20px">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:10px">ƏN ÇOX SEÇILƏN XİDMƏTLƏR</div>
+        <div id="top-svcs-list"></div>
+      </div>
+      <!-- Timeline -->
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:14px">SAATLıQ GÖRÜNÜŞ</div>
+      <div class="timeline-wrap" id="day-timeline">
+        <div class="timeline-line"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /admin-content -->
+</div><!-- /admin-panel -->
+
+<!-- KEYBOARD SHORTCUT HINT -->
+<div class="kbd-hint" id="kbd-hint">
+  <div style="color:var(--gold);font-family:'Bebas Neue',sans-serif;letter-spacing:2px;margin-bottom:8px">QISA YOLLAR</div>
+  <div><span class="kbd">Ctrl+N</span> Yeni Rezervasiya</div>
+  <div><span class="kbd">Ctrl+S</span> Saxla</div>
+  <div><span class="kbd">Ctrl+P</span> Çap et</div>
+  <div><span class="kbd">Esc</span> Bağla / Geri</div>
+  <div style="margin-top:8px;font-size:10px;color:var(--grey2)">? düyməsi bu menyunu açır/bağlayır</div>
+</div>
+
+<!-- PRINT AREA -->
+<div id="print-area" class="print-only"></div>
+
+<!-- ── EDIT MODALS ── -->
+<div class="overlay" id="edit-overlay">
+  <div class="edit-modal" id="edit-modal-content"></div>
+</div>
+
+<!-- RESERVATION DETAIL MODAL -->
+<div class="overlay" id="res-detail-overlay">
+  <div class="modal" style="max-width:420px;text-align:left;padding:28px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+      <div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--white)">Rezervasiya Detalı</div>
+      <button onclick="document.getElementById('res-detail-overlay').classList.remove('show')" style="background:none;border:none;color:var(--grey);font-size:22px;cursor:pointer">✕</button>
+    </div>
+    <div id="res-detail-body"></div>
+    <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">
+      <button class="btn-modal solid" onclick="resDetailAction('done')" style="flex:1">✓ Tamamlandı</button>
+      <button class="btn-modal" onclick="resDetailAction('cancelled')" style="flex:1;border-color:var(--red);color:var(--red)">✕ Ləğv Et</button>
+    </div>
+    <div style="margin-top:10px">
+      <button class="btn-modal" onclick="sendWhatsAppMsg()" style="width:100%;background:rgba(37,211,102,.12);border-color:#25D366;color:#25D366">💬 WhatsApp Mesaj Hazırla</button>
+    </div>
+  </div>
+</div>
+
+<!-- GALLERY LIGHTBOX -->
+<div class="gallery-lightbox" id="gallery-lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="document.getElementById('gallery-lightbox').classList.remove('show')">✕</button>
+  <button class="lightbox-nav lightbox-prev" onclick="lightboxNav(-1)">‹</button>
+  <img id="lightbox-img" src="" alt="">
+  <button class="lightbox-nav lightbox-next" onclick="lightboxNav(1)">›</button>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   DATA STORE
+═══════════════════════════════════════════════════════════ */
+let DB = {
+  settings:{
+    name:'BARBERLUX', sub:'Premium Bərbər Salonu',
+    addr:'Nizami küç. 45, Bakı', phone:'+994 50 123 45 67',
+    wa:'+994 50 123 45 67', ig:'@barberlux.baku',
+    bname:'Rauf Əliyev', btitle:'Baş Bərbər & Salon Sahibi',
+    bbio:'12 illik peşəkar təcrübəsi olan Rauf Əliyev, İstanbul və Londonda beynəlxalq kurslar keçmiş, müasir və klassik saç sənətini birləşdirən ustadır.',
+    exp:'12+', cust:'5K+', rate:'4.9', avatarUrl:'', pw:'admin123'
+  },
+  hours:[
+    {day:'Bazar ertəsi',open:true,from:'09:00',to:'20:00'},
+    {day:'Çərşənbə axşamı',open:true,from:'09:00',to:'20:00'},
+    {day:'Çərşənbə',open:true,from:'09:00',to:'20:00'},
+    {day:'Cümə axşamı',open:true,from:'09:00',to:'20:00'},
+    {day:'Cümə',open:true,from:'09:00',to:'21:00'},
+    {day:'Şənbə',open:true,from:'10:00',to:'21:00'},
+    {day:'Bazar',open:false,from:'',to:''},
+  ],
+  services:[
+    {id:1,cat:'Saç Kəsimi',icon:'✂️',name:'Klassik Kəsim',desc:'Makas + makina ilə peşəkar kəsim',price:25,dur:30,badge:'pop',imgUrl:''},
+    {id:2,cat:'Saç Kəsimi',icon:'💈',name:'Fade Kəsim',desc:'Low, mid, high fade seçim ilə',price:30,dur:40,badge:'',imgUrl:''},
+    {id:3,cat:'Saç Kəsimi',icon:'⚡',name:'Undercut',desc:'Trendy undercut kəsim stili',price:28,dur:35,badge:'new',imgUrl:''},
+    {id:4,cat:'Saç Kəsimi',icon:'👦',name:'Uşaq Kəsimi',desc:'0–12 yaş, səbirli yanaşma',price:15,dur:20,badge:'',imgUrl:''},
+    {id:5,cat:'Saqqal',icon:'🪒',name:'Saqqal Qırxma',desc:'Ənənəvi ülgüc ilə klassik qırxma',price:20,dur:25,badge:'pop',imgUrl:''},
+    {id:6,cat:'Saqqal',icon:'✨',name:'Saqqal Şekillendirme',desc:'Kəsim + forma + baxım yağı',price:25,dur:35,badge:'',imgUrl:''},
+    {id:7,cat:'Paketlər',icon:'👑',name:'Saç + Saqqal Paketi',desc:'Tam kompleks kəsim + qırxma',price:40,dur:60,badge:'hot',imgUrl:''},
+    {id:8,cat:'Baxım',icon:'🌿',name:'Üz Baxımı',desc:'Dərin təmizlik, maska, nəmləndirmə',price:35,dur:45,badge:'',imgUrl:''},
+    {id:9,cat:'Baxım',icon:'💧',name:'Saç Baxımı & Yağlama',desc:'Argan yağı ilə dərin saç baxımı',price:30,dur:30,badge:'',imgUrl:''},
+    {id:10,cat:'Baxım',icon:'🧠',name:'Kafa Masajı',desc:'Stres azaldan relax masaj',price:20,dur:20,badge:'',imgUrl:''},
+    {id:11,cat:'Baxım',icon:'🎯',name:'Qaş Düzəldilməsi',desc:'İp & makina ilə dəqiq şəkil',price:10,dur:10,badge:'',imgUrl:''},
+    {id:12,cat:'Premium',icon:'💎',name:'Keratin Müalicəsi',desc:'Saçı düzlədən, parlaqlıq verən',price:80,dur:90,badge:'',imgUrl:''},
+    {id:13,cat:'Premium',icon:'🏆',name:'VIP Paketi',desc:'Kəsim + saqqal + üz baxımı + masaj + içki',price:100,dur:120,badge:'hot',imgUrl:''},
+  ],
+  styles:[
+    {id:1,name:'Pompadour',desc:'Timeless, şık, yüksək üst',badge:'KLASSİK',gradient:'gradient-1',icon:'🎩',imgUrl:''},
+    {id:2,name:'Skin Fade',desc:'Sıfıra qədər fade, kəskin keçid',badge:'TREND',gradient:'gradient-2',icon:'💈',imgUrl:''},
+    {id:3,name:'Textured Crop',desc:'Doğal tekstura, casual görünüş',badge:'MODERN',gradient:'gradient-3',icon:'✂️',imgUrl:''},
+    {id:4,name:'Slick Back',desc:'Geriyə daranmış, jelli stil',badge:'PREMIUM',gradient:'gradient-4',icon:'🖤',imgUrl:''},
+    {id:5,name:'French Crop',desc:'Qısa, düz kənar, texline',badge:'AVROPA',gradient:'gradient-5',icon:'🇫🇷',imgUrl:''},
+    {id:6,name:'Caesar Cut',desc:'Horizontal fringe, Roma klassiği',badge:'İTALYAN',gradient:'gradient-6',icon:'⚜️',imgUrl:''},
+  ],
+  reservations:[],
+  notes:[],
+  reviews:[
+    {name:'Kamran M.',stars:5,text:'Əla iş! Fade kəsimim tam istədiyim kimi çıxdı. Mütləq qayıdacam.', service:'Fade Kəsim', date:'12 İyun 2025'},
+    {name:'Tural H.',stars:5,text:'VIP paketi möhtəşəm idi. Masaj çox rahatladıcı, saqqal kəsimi isə mükəmməl.', service:'VIP Paketi', date:'10 İyun 2025'},
+    {name:'Əli R.',stars:4,text:'Çox peşəkar bərbər. Klassik kəsim standartlarına tam riayət edir.', service:'Klassik Kəsim', date:'8 İyun 2025'},
+    {name:'Nicat G.',stars:5,text:'Keratin müalicəsi saçımı tamamilə dəyişdi. Həyatımda etdiyim ən yaxşı seçim!', service:'Keratin Müalicəsi', date:'5 İyun 2025'},
+  ],
+  telegram:{token:'',chatId:''},
+  bookedSlots:{}
+};
+
+// Load from localStorage
+(function(){
+  try{
+    const s=localStorage.getItem('bl_db');
+    if(s) DB=Object.assign(DB,JSON.parse(s));
+  }catch(e){}
+})();
+
+function save(){
+  try{localStorage.setItem('bl_db',JSON.stringify(DB))}catch(e){}
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════════════ */
+let toastTimer;
+function toast(msg,dur=2500){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CLIENT STATE
+═══════════════════════════════════════════════════════════ */
+let selectedSvc={};
+let selectedStyle=null;
+let selectedTime=null;
+let currentClTab='services';
+
+/* clTab() defined further below with fade-in transitions — see KONFETTI section */
+
+function updateStepBar(name){
+  const steps=['services','styles','booking'];
+  const cur=steps.indexOf(name);
+  steps.forEach((s,i)=>{
+    const c=document.getElementById('sc'+(i+1));
+    const l=document.getElementById('sl'+(i+1));
+    c.className='step-circle'+(i<cur?' done':i===cur?' active':'');
+    l.className='step-label'+(i<=cur?' active':'');
+    if(i<cur)c.textContent='✓';
+    else c.textContent=i+1;
+  });
+  [1,2].forEach(i=>{
+    const con=document.getElementById('scon'+i);
+    con.className='step-connector'+(cur>i?' done':'');
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RENDER SERVICES
+═══════════════════════════════════════════════════════════ */
+function renderServices(){
+  const cats=[...new Set(DB.services.map(s=>s.cat))];
+  // filter buttons
+  const fw=document.getElementById('filter-wrap');
+  fw.innerHTML='<button class="filter-btn active" onclick="filterCat(\'all\',this)">Hamısı</button>';
+  cats.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='filter-btn';
+    b.textContent=c;
+    b.onclick=function(){filterCat(c,this)};
+    fw.appendChild(b);
+  });
+  renderServiceList('all');
+}
+
+function renderServiceList(cat){
+  const list=document.getElementById('services-list');
+  list.innerHTML='';
+  const cats=cat==='all'?[...new Set(DB.services.map(s=>s.cat))]:[cat];
+  cats.forEach(c=>{
+    const svcs=DB.services.filter(s=>s.cat===c&&(cat==='all'||s.cat===cat));
+    if(!svcs.length) return;
+    const lbl=document.createElement('div');
+    lbl.className='cat-label';
+    lbl.textContent='— '+c.toUpperCase()+' —';
+    list.appendChild(lbl);
+    svcs.forEach(s=>{
+      const card=document.createElement('div');
+      card.className='svc-card'+(selectedSvc[s.id]?' sel':'');
+      card.innerHTML=`
+        <div class="svc-check">✓</div>
+        <div class="svc-icon">${s.imgUrl?`<img src="${s.imgUrl}">`:`<span>${s.icon}</span>`}</div>
+        <div class="svc-body">
+          <div class="svc-name">${s.name}${s.badge==='pop'?'<span class="badge badge-pop">⭐ POPULAR</span>':s.badge==='hot'?'<span class="badge badge-hot">🔥 ÇOX SATILAN</span>':s.badge==='new'?'<span class="badge badge-new">✨ YENİ</span>':''}</div>
+          <div class="svc-desc">${s.desc}</div>
+        </div>
+        <div class="svc-meta">
+          <div class="svc-price">${s.price}</div>
+          <div class="svc-unit">AZN</div>
+          <div class="svc-dur">⏱ ${s.dur} dəq</div>
+        </div>`;
+      card.onclick=()=>toggleSvc(card,s);
+      list.appendChild(card);
+    });
+  });
+}
+
+function filterCat(cat,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderServiceList(cat);
+}
+
+function toggleSvc(card,s){
+  if(selectedSvc[s.id]){delete selectedSvc[s.id];card.classList.remove('sel')}
+  else{selectedSvc[s.id]=s;card.classList.add('sel')}
+  updateCTA();
+}
+
+function updateCTA(){
+  const keys=Object.keys(selectedSvc);
+  const total=Object.values(selectedSvc).reduce((a,b)=>a+b.price,0);
+  const cta=document.getElementById('bottom-cta');
+  const next=document.getElementById('next-to-styles');
+  if(keys.length>0 && currentClTab==='services'){
+    cta.style.display='flex';
+    if(next) next.style.display='block';
+    document.getElementById('cta-cnt').textContent=keys.length+' xidmət seçildi';
+    document.getElementById('cta-tot').textContent=total+' AZN';
+  } else {
+    cta.style.display='none';
+    if(next) next.style.display='none';
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RENDER STYLES
+═══════════════════════════════════════════════════════════ */
+function renderStyles(){
+  const grid=document.getElementById('styles-grid');
+  grid.innerHTML='';
+  DB.styles.forEach(s=>{
+    const card=document.createElement('div');
+    card.className='style-card'+(selectedStyle&&selectedStyle.id===s.id?' sel':'');
+    card.innerHTML=`
+      <div class="style-thumb ${s.gradient}">
+        ${s.imgUrl?`<img src="${s.imgUrl}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:''}
+        <span class="thumb-icon" style="${s.imgUrl?'display:none':''}">${s.icon}</span>
+        <div class="style-sel-mark" style="${selectedStyle&&selectedStyle.id===s.id?'display:flex':''}">✓</div>
+        <div class="style-badge-wrap"><span class="sty-badge">${s.badge}</span></div>
+      </div>
+      <div class="style-info">
+        <div class="style-name">${s.name}</div>
+        <div class="style-desc">${s.desc}</div>
+      </div>`;
+    card.onclick=()=>selectStyleFn(card,s);
+    grid.appendChild(card);
+  });
+}
+
+function selectStyleFn(card,s){
+  selectedStyle=s;
+  document.querySelectorAll('.style-card').forEach(c=>{
+    c.classList.remove('sel');
+    const m=c.querySelector('.style-sel-mark');
+    if(m) m.style.display='none';
+  });
+  card.classList.add('sel');
+  const m=card.querySelector('.style-sel-mark');
+  if(m) m.style.display='flex';
+  toast('✅ '+s.name+' seçildi — rezervasiyaya keçilir...');
+  setTimeout(()=>{
+    clTab('booking');
+    updateBookingSummary();
+  },550);
+}
+
+function goToStyles(){
+  if(!Object.keys(selectedSvc).length){toast('⚠️ Ən azı bir xidmət seçin');return}
+  clTab('styles');
+  renderStyles();
+}
+
+function goToBooking(){
+  clTab('booking');
+  updateBookingSummary();
+}
+
+function goToBookingSkip(){
+  selectedStyle=null;
+  clTab('booking');
+  updateBookingSummary();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BOOKING
+═══════════════════════════════════════════════════════════ */
+function updateBookingSummary(){
+  const rows=document.getElementById('bk-svc-rows');
+  const keys=Object.keys(selectedSvc);
+  if(!keys.length){
+    rows.innerHTML='<div style="font-size:13px;color:var(--grey);padding:4px 0">Xidmət seçilməyib — ← Xidmətlər bölməsindən seçin</div>';
+  } else {
+    rows.innerHTML=keys.map(k=>{
+      const s=selectedSvc[k];
+      return `<div class="sum-row"><span class="lbl">${s.name}</span><span>${s.price} AZN</span></div>`;
+    }).join('');
+  }
+  const total=Object.values(selectedSvc).reduce((a,b)=>a+b.price,0);
+  document.getElementById('bk-total').textContent=total+' AZN';
+
+  // style info
+  const si=document.getElementById('bk-style-info');
+  if(selectedStyle){
+    si.classList.remove('hidden');
+    document.getElementById('bk-style-name').textContent=selectedStyle.name;
+    const thumb=document.getElementById('bk-style-thumb');
+    if(selectedStyle.imgUrl) thumb.innerHTML=`<img src="${selectedStyle.imgUrl}">`;
+    else thumb.textContent=selectedStyle.icon;
+  } else {
+    si.classList.add('hidden');
+  }
+
+  // time grid
+  buildTimeGrid();
+}
+
+function buildTimeGrid(){
+  const slots=['09:00','09:30','10:00','10:30','11:00','11:30','12:00','12:30','13:00','14:00','15:00','16:00','17:00','18:00','18:30','19:00'];
+  const date=document.getElementById('bk-date').value;
+  const booked=(DB.bookedSlots[date])||[];
+  const grid=document.getElementById('time-grid');
+  grid.innerHTML='';
+  selectedTime=null;
+  slots.forEach(t=>{
+    const b=document.createElement('button');
+    b.className='time-btn'+(booked.includes(t)?' booked':'');
+    b.textContent=t;
+    b.onclick=function(){
+      document.querySelectorAll('.time-btn').forEach(x=>x.classList.remove('active'));
+      this.classList.add('active');
+      selectedTime=t;
+    };
+    grid.appendChild(b);
+  });
+}
+
+function loadBookedTimes(){buildTimeGrid()}
+
+// set min date
+(function(){
+  const d=new Date(),pad=n=>String(n).padStart(2,'0');
+  const today=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const el=document.getElementById('bk-date');
+  if(el){el.min=today;el.value=today;}
+  buildTimeGrid();
+})();
+
+async function submitBooking(){
+  const name=document.getElementById('bk-name').value.trim();
+  const phone=document.getElementById('bk-phone').value.trim();
+  const date=document.getElementById('bk-date').value;
+  const note=document.getElementById('bk-note').value.trim();
+  if(!name){toast('⚠️ Ad Soyad daxil edin');return}
+  if(!phone){toast('⚠️ Telefon daxil edin');return}
+  if(!date){toast('⚠️ Tarix seçin');return}
+  if(!selectedTime){toast('⚠️ Vaxt seçin');return}
+  if(!Object.keys(selectedSvc).length){toast('⚠️ Xidmət seçin');return}
+
+  const ref='BL-'+Math.floor(Math.random()*9000+1000);
+  const services=Object.values(selectedSvc).map(s=>s.name).join(', ');
+  const total=Object.values(selectedSvc).reduce((a,b)=>a+b.price,0);
+  const styleName=selectedStyle?selectedStyle.name:'Seçilməyib';
+
+  const res={
+    id:ref,name,phone,date,time:selectedTime,services,
+    style:styleName,styleIcon:selectedStyle?selectedStyle.icon:'',styleImg:selectedStyle?selectedStyle.imgUrl:'',
+    total,note,status:'pending',created:new Date().toISOString()
+  };
+
+  // book the slot
+  if(!DB.bookedSlots[date]) DB.bookedSlots[date]=[];
+  DB.bookedSlots[date].push(selectedTime);
+  DB.reservations.unshift(res);
+  save();
+
+  // show modal
+  document.getElementById('m-ref').textContent=ref;
+  document.getElementById('m-details').innerHTML=`
+    <div class="modal-detail-row"><span class="k">Ad</span><span>${name}</span></div>
+    <div class="modal-detail-row"><span class="k">Tarix</span><span>${date}</span></div>
+    <div class="modal-detail-row"><span class="k">Saat</span><span>${selectedTime}</span></div>
+    <div class="modal-detail-row"><span class="k">Xidmətlər</span><span>${services}</span></div>
+    <div class="modal-detail-row"><span class="k">Stil</span><span>${styleName}</span></div>
+    <div class="modal-detail-row"><span class="k">Cəmi</span><span style="color:var(--gold);font-weight:700">${total} AZN</span></div>
+  `;
+  document.getElementById('success-modal').classList.add('show');
+
+  // Telegram
+  await sendTelegram(res);
+}
+
+function closeSuccessModal(){
+  document.getElementById('success-modal').classList.remove('show');
+  // reset
+  selectedSvc={};selectedStyle=null;selectedTime=null;
+  renderServices();updateCTA();
+  clTab('services');
+  document.getElementById('bk-name').value='';
+  document.getElementById('bk-phone').value='';
+  document.getElementById('bk-note').value='';
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TELEGRAM
+═══════════════════════════════════════════════════════════ */
+async function sendTelegram(res){
+  const {token,chatId}=DB.telegram;
+  if(!token||!chatId) return;
+  const msg=`🔔 *YENİ REZERVASİYA* — \`${res.id}\`
+
+👤 *Ad:* ${res.name}
+📞 *Telefon:* ${res.phone}
+📅 *Tarix:* ${res.date}
+⏰ *Saat:* ${res.time}
+
+✂️ *Xidmətlər:*
+${res.services}
+
+💈 *Seçilmiş Stil:* ${res.style} ${res.styleIcon||''}
+💰 *Cəmi:* ${res.total} AZN
+
+📝 *Qeyd:* ${res.note||'—'}
+
+_BarberLux Pro Catalog_`;
+  try{
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({chat_id:chatId,text:msg,parse_mode:'Markdown'})
+    });
+  }catch(e){console.warn('Telegram error',e)}
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ABOUT
+═══════════════════════════════════════════════════════════ */
+function renderAbout(){
+  const s=DB.settings;
+  document.getElementById('h-brand').textContent=s.name;
+  document.getElementById('h-sub').textContent=s.sub;
+  document.getElementById('h-addr').textContent=s.addr;
+  document.getElementById('h-phone').textContent=s.phone;
+  // avatar
+  const av=document.getElementById('about-avatar');
+  if(s.avatarUrl) av.innerHTML=`<img src="${s.avatarUrl}">`;
+  else av.textContent='💈';
+  document.getElementById('about-name').textContent=s.bname;
+  document.getElementById('about-title').textContent=s.btitle;
+  document.getElementById('about-bio').textContent=s.bbio;
+  document.getElementById('s-exp').textContent=s.exp;
+  document.getElementById('s-cust').textContent=s.cust;
+  document.getElementById('s-rate').textContent=s.rate;
+  document.getElementById('c-addr').textContent=s.addr;
+  document.getElementById('c-phone').textContent=s.phone;
+  document.getElementById('c-wa').textContent=s.wa;
+  document.getElementById('c-ig').textContent=s.ig;
+  // hours
+  const hd=document.getElementById('hours-display');
+  hd.innerHTML=DB.hours.map(h=>`
+    <div class="irow">
+      <span class="lbl">${h.day}</span>
+      <span class="${h.open?'clr-green':'clr-red'}">${h.open?h.from+' – '+h.to:'İstirahət'}</span>
+    </div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   REVIEWS
+═══════════════════════════════════════════════════════════ */
+function renderReviews(){
+  const list=document.getElementById('reviews-list');
+  if(!list) return;
+  list.innerHTML=DB.reviews.map(r=>`
+    <div class="review-card">
+      <div class="rev-head">
+        <div>
+          <div class="rev-name">${r.name}</div>
+          <div class="rev-date">${r.date}</div>
+        </div>
+        <div class="rev-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div>
+      </div>
+      <div class="rev-text">${r.text}</div>
+      <span class="rev-service">${r.service}</span>
+    </div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ADMIN
+═══════════════════════════════════════════════════════════ */
+let adminLoggedIn=false;
+
+function showAdminLogin(){
+  document.getElementById('client-side').classList.add('hidden');
+  document.getElementById('admin-login-page').classList.remove('hidden');
+  document.getElementById('admin-panel').classList.add('hidden');
+  if(location.hash!=='#admin') location.hash='admin';
+  setTimeout(()=>document.getElementById('admin-pw').focus(),200);
+}
+
+function adminLogin(){
+  const pw=document.getElementById('admin-pw').value;
+  if(pw===DB.settings.pw){
+    adminLoggedIn=true;
+    document.getElementById('admin-login-page').classList.add('hidden');
+    document.getElementById('admin-panel').classList.remove('hidden');
+    document.getElementById('admin-pw').value='';
+    adminTab('overview');
+    loadAdminSettings();
+    renderAdminSvcList();
+    renderAdminStyleList();
+    renderNotes();
+    renderHoursEditor();
+    loadTelegramSettings();
+    updateTgStatus();
+    toast('✅ Admin panelinə xoş gəldiniz');
+  } else {
+    toast('❌ Şifrə yanlışdır');
+    document.getElementById('admin-pw').value='';
+  }
+}
+
+function adminLogout(){
+  adminLoggedIn=false;
+  document.getElementById('admin-panel').classList.add('hidden');
+  document.getElementById('client-side').classList.remove('hidden');
+  backToClient();
+}
+
+function backToClient(){
+  document.getElementById('admin-login-page').classList.add('hidden');
+  document.getElementById('admin-panel').classList.add('hidden');
+  document.getElementById('client-side').classList.remove('hidden');
+  if(location.hash==='#admin') history.replaceState(null,'',location.pathname+location.search);
+}
+
+/* Open admin login automatically when URL ends in #admin */
+function checkAdminHash(){
+  if(location.hash==='#admin' && !adminLoggedIn){
+    showAdminLogin();
+  }
+}
+window.addEventListener('hashchange',checkAdminHash);
+
+function adminTab(name){
+  document.querySelectorAll('.asec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.atab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('asec-'+name).classList.add('active');
+  const tabMap={overview:0,reservations:1,services:2,styles:3,notes:4,hours:5,settings:6,telegram:7};
+  document.querySelectorAll('.atab')[tabMap[name]].classList.add('active');
+  if(name==='overview') renderOverview();
+  if(name==='reservations') renderReservationsTable();
+}
+
+/* OVERVIEW */
+function renderOverview(){
+  const today=new Date().toISOString().slice(0,10);
+  const week=new Date(Date.now()-7*86400000).toISOString().slice(0,10);
+  const thisMonth=today.slice(0,7);
+  const todayRes=DB.reservations.filter(r=>r.date===today);
+  const weekRes=DB.reservations.filter(r=>r.date>=week);
+  const monthRev=DB.reservations.filter(r=>r.date.startsWith(thisMonth)).reduce((a,r)=>a+r.total,0);
+  document.getElementById('ov-today').textContent=todayRes.length;
+  document.getElementById('ov-week').textContent=weekRes.length;
+  document.getElementById('ov-total').textContent=DB.reservations.length;
+  document.getElementById('ov-rev').textContent=monthRev;
+
+  // recent
+  const rc=document.getElementById('ov-recent-res');
+  if(!DB.reservations.length){
+    rc.innerHTML='<div style="color:var(--grey);font-size:13px">Hələ rezervasiya yoxdur</div>';
+  } else {
+    const recent=DB.reservations.slice(0,5);
+    rc.innerHTML=recent.map(r=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:12px">
+        <div><div style="color:var(--cream);font-weight:500">${r.name}</div><div style="color:var(--grey)">${r.date} ${r.time} · ${r.services.split(',')[0]}</div></div>
+        <div style="color:var(--gold);font-family:'Bebas Neue',sans-serif;font-size:16px">${r.total} AZN</div>
+      </div>`).join('');
+  }
+
+  // today notes
+  const tn=document.getElementById('ov-today-notes');
+  const todayNotes=DB.notes.filter(n=>n.date===today);
+  if(!todayNotes.length){
+    tn.innerHTML='<div style="color:var(--grey);font-size:13px">Bu gün üçün qeyd yoxdur</div>';
+  } else {
+    tn.innerHTML=todayNotes.map(n=>`
+      <div class="note-item"><div class="note-dot"></div><div>${n.text}</div></div>`).join('');
+  }
+
+  renderCustomerStats();
+}
+
+/* MÜŞTƏRİ ANALİTİKASI — telefon nömrəsinə görə qruplaşdırma */
+function renderCustomerStats(filterText){
+  filterText=(filterText||'').replace(/\D/g,'');
+  const tbody=document.getElementById('cust-stats-tbody');
+  if(!tbody) return;
+  if(!DB.reservations.length){
+    tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--grey);padding:16px">Hələ məlumat yoxdur</td></tr>';
+    return;
+  }
+  const byPhone={};
+  DB.reservations.forEach(r=>{
+    const key=r.phone.trim();
+    if(!byPhone[key]) byPhone[key]={phone:key,name:r.name,visits:0,styles:{},lastDate:r.date,total:0};
+    const c=byPhone[key];
+    c.visits++;
+    c.total+=r.total;
+    if(r.date>c.lastDate){c.lastDate=r.date;c.name=r.name;}
+    if(r.style && r.style!=='Seçilməyib'){
+      c.styles[r.style]=(c.styles[r.style]||0)+1;
+    }
+  });
+  let rows=Object.values(byPhone);
+  if(filterText){
+    rows=rows.filter(c=>c.phone.replace(/\D/g,'').includes(filterText));
+  }
+  rows.sort((a,b)=>b.visits-a.visits);
+  if(!rows.length){
+    tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--grey);padding:16px">Nəticə tapılmadı</td></tr>';
+    return;
+  }
+  tbody.innerHTML=rows.map(c=>{
+    let favStyle='—';
+    let max=0;
+    Object.entries(c.styles).forEach(([name,cnt])=>{
+      if(cnt>max){max=cnt;favStyle=name+' ('+cnt+'x)';}
+    });
+    return `<tr>
+      <td><span class="name">${c.phone}</span></td>
+      <td>${c.name}</td>
+      <td style="color:var(--gold);font-family:'Bebas Neue',sans-serif;font-size:15px">${c.visits}×</td>
+      <td>${favStyle}</td>
+      <td>${c.lastDate}</td>
+      <td style="color:var(--gold);font-family:'Bebas Neue',sans-serif">${c.total} AZN</td>
+    </tr>`;
+  }).join('');
+}
+
+/* RESERVATIONS TABLE */
+function renderReservationsTable(){
+  const tbody=document.getElementById('res-tbody');
+  if(!DB.reservations.length){
+    tbody.innerHTML='<tr><td colspan="10" style="text-align:center;color:var(--grey);padding:20px">Rezervasiya yoxdur</td></tr>';
+    return;
+  }
+  tbody.innerHTML=DB.reservations.map((r,i)=>`
+    <tr>
+      <td style="color:var(--gold);font-family:'Bebas Neue',sans-serif">${r.id}</td>
+      <td><span class="name">${r.name}</span></td>
+      <td>${r.phone}</td>
+      <td>${r.date}</td>
+      <td>${r.time}</td>
+      <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.services}</td>
+      <td>${r.style||'—'}</td>
+      <td style="color:var(--gold);font-family:'Bebas Neue',sans-serif">${r.total} AZN</td>
+      <td><span class="status-badge status-${r.status}">${r.status==='pending'?'GÖZLƏYİR':r.status==='done'?'TAMAMLANDI':'LƏĞV'}</span></td>
+      <td>
+        <div style="display:flex;gap:4px">
+          <button class="abtn success" onclick="changeStatus(${i},'done')">✓</button>
+          <button class="abtn danger" onclick="deleteRes(${i})">✕</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function changeStatus(i,st){
+  DB.reservations[i].status=st;save();renderReservationsTable();renderOverview();toast('✅ Status dəyişdirildi');
+}
+function deleteRes(i){
+  DB.reservations.splice(i,1);save();renderReservationsTable();renderOverview();toast('🗑 Rezervasiya silindi');
+}
+function clearAllReservations(){
+  if(!confirm('Bütün rezervasiyaları silmək istəyirsiniz?')) return;
+  DB.reservations=[];DB.bookedSlots={};save();renderReservationsTable();renderOverview();toast('🗑 Hamısı silindi');
+}
+
+/* SERVICES ADMIN */
+function renderAdminSvcList(){
+  const list=document.getElementById('admin-svc-list');
+  list.innerHTML=DB.services.map((s,i)=>`
+    <div class="admin-svc-row" id="asvc-${s.id}">
+      <span class="asvc-drag">⠿</span>
+      <div class="asvc-icon-wrap">${s.imgUrl?`<img src="${s.imgUrl}">`:`<span>${s.icon}</span>`}</div>
+      <div class="asvc-body">
+        <div class="asvc-name">${s.name}</div>
+        <div class="asvc-meta">${s.cat} · ${s.price} AZN · ${s.dur} dəq</div>
+      </div>
+      <div class="asvc-actions">
+        <button class="abtn" onclick="editService(${i})">Düzəlt</button>
+        <button class="abtn danger" onclick="deleteSvc(${i})">Sil</button>
+      </div>
+    </div>`).join('');
+}
+
+function deleteSvc(i){
+  if(!confirm('Bu xidməti silmək istəyirsiniz?')) return;
+  DB.services.splice(i,1);save();renderAdminSvcList();renderServices();toast('🗑 Xidmət silindi');
+}
+
+function openAddService(){
+  openEditModal(`
+    <div class="edit-title">Yeni Xidmət</div>
+    <div class="form-group"><label class="form-label">Kateqoriya</label><input type="text" class="form-inp" id="e-cat" placeholder="Saç Kəsimi"></div>
+    <div class="form-group"><label class="form-label">İkon (emoji)</label><input type="text" class="form-inp" id="e-icon" placeholder="✂️"></div>
+    <div class="form-group"><label class="form-label">Xidmət Adı</label><input type="text" class="form-inp" id="e-name" placeholder="Klassik Kəsim"></div>
+    <div class="form-group"><label class="form-label">Açıqlama</label><input type="text" class="form-inp" id="e-desc" placeholder="Qısa açıqlama"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Qiymət (AZN)</label><input type="number" class="form-inp" id="e-price" placeholder="25"></div>
+      <div class="form-group"><label class="form-label">Müddət (dəq)</label><input type="number" class="form-inp" id="e-dur" placeholder="30"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Badge</label>
+      <select class="form-sel" id="e-badge">
+        <option value="">Yoxdur</option>
+        <option value="pop">⭐ POPULAR</option>
+        <option value="hot">🔥 ÇOX SATILAN</option>
+        <option value="new">✨ YENİ</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Şəkil Yüklə</label>
+      <div class="img-upload-zone">
+        <input type="file" id="e-img" accept="image/*" onchange="previewImg(event,'e-img-prev')">
+        <div class="upload-icon">📸</div>
+        <div class="upload-txt">Şəkil seçin</div>
+      </div>
+      <img id="e-img-prev" style="display:none;width:60px;height:60px;border-radius:50%;object-fit:cover;margin-top:8px;border:2px solid var(--gold)">
+    </div>
+    <button class="btn-gold" onclick="saveNewService()">ƏLAVƏ ET</button>
+    <button class="btn-outline" onclick="closeEditModal()">Ləğv et</button>
+  `);
+}
+
+function saveNewService(){
+  const imgEl=document.getElementById('e-img-prev');
+  const imgUrl=imgEl&&imgEl.style.display!=='none'?imgEl.src:'';
+  DB.services.push({
+    id:Date.now(),
+    cat:v('e-cat')||'Digər',
+    icon:v('e-icon')||'✂️',
+    name:v('e-name')||'Yeni Xidmət',
+    desc:v('e-desc')||'',
+    price:parseInt(v('e-price'))||0,
+    dur:parseInt(v('e-dur'))||30,
+    badge:v('e-badge')||'',
+    imgUrl
+  });
+  save();renderAdminSvcList();renderServices();closeEditModal();toast('✅ Xidmət əlavə edildi');
+}
+
+function editService(i){
+  const s=DB.services[i];
+  openEditModal(`
+    <div class="edit-title">Xidməti Düzəlt</div>
+    <div class="form-group"><label class="form-label">Kateqoriya</label><input type="text" class="form-inp" id="e-cat" value="${s.cat}"></div>
+    <div class="form-group"><label class="form-label">İkon</label><input type="text" class="form-inp" id="e-icon" value="${s.icon}"></div>
+    <div class="form-group"><label class="form-label">Ad</label><input type="text" class="form-inp" id="e-name" value="${s.name}"></div>
+    <div class="form-group"><label class="form-label">Açıqlama</label><input type="text" class="form-inp" id="e-desc" value="${s.desc}"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Qiymət</label><input type="number" class="form-inp" id="e-price" value="${s.price}"></div>
+      <div class="form-group"><label class="form-label">Müddət</label><input type="number" class="form-inp" id="e-dur" value="${s.dur}"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Badge</label>
+      <select class="form-sel" id="e-badge">
+        <option value="" ${!s.badge?'selected':''}>Yoxdur</option>
+        <option value="pop" ${s.badge==='pop'?'selected':''}>⭐ POPULAR</option>
+        <option value="hot" ${s.badge==='hot'?'selected':''}>🔥 ÇOX SATILAN</option>
+        <option value="new" ${s.badge==='new'?'selected':''}>✨ YENİ</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Şəkil Yüklə</label>
+      <div class="img-upload-zone">
+        <input type="file" id="e-img" accept="image/*" onchange="previewImg(event,'e-img-prev')">
+        <div class="upload-icon">📸</div><div class="upload-txt">Dəyişmək üçün seçin</div>
+      </div>
+      ${s.imgUrl?`<img id="e-img-prev" src="${s.imgUrl}" style="width:60px;height:60px;border-radius:50%;object-fit:cover;margin-top:8px;border:2px solid var(--gold)">`:`<img id="e-img-prev" style="display:none;width:60px;height:60px;border-radius:50%;object-fit:cover;margin-top:8px;border:2px solid var(--gold)">`}
+    </div>
+    <button class="btn-gold" onclick="updateService(${i})">SAXLA</button>
+    <button class="btn-outline" onclick="closeEditModal()">Ləğv et</button>
+  `);
+}
+
+function updateService(i){
+  const imgEl=document.getElementById('e-img-prev');
+  const imgUrl=imgEl?(imgEl.style.display!=='none'?imgEl.src:DB.services[i].imgUrl):DB.services[i].imgUrl;
+  DB.services[i]={...DB.services[i],
+    cat:v('e-cat'),icon:v('e-icon'),name:v('e-name'),
+    desc:v('e-desc'),price:parseInt(v('e-price'))||0,
+    dur:parseInt(v('e-dur'))||30,badge:v('e-badge'),imgUrl
+  };
+  save();renderAdminSvcList();renderServices();closeEditModal();toast('✅ Xidmət yeniləndi');
+}
+
+/* STYLES ADMIN */
+function renderAdminStyleList(){
+  const list=document.getElementById('admin-style-list');
+  list.innerHTML=DB.styles.map((s,i)=>`
+    <div class="admin-svc-row">
+      <div class="asvc-icon-wrap" style="width:44px;height:44px;border-radius:6px;background:var(--card);overflow:hidden">
+        ${s.imgUrl?`<img src="${s.imgUrl}" style="width:100%;height:100%;object-fit:cover">`:`<span style="font-size:20px">${s.icon}</span>`}
+      </div>
+      <div class="asvc-body">
+        <div class="asvc-name">${s.name}</div>
+        <div class="asvc-meta">${s.badge} · ${s.desc}</div>
+      </div>
+      <div class="asvc-actions">
+        <button class="abtn" onclick="editStyle(${i})">Düzəlt</button>
+        <button class="abtn danger" onclick="deleteStyle(${i})">Sil</button>
+      </div>
+    </div>`).join('');
+}
+
+function deleteStyle(i){
+  if(!confirm('Bu stili silmək istəyirsiniz?')) return;
+  DB.styles.splice(i,1);save();renderAdminStyleList();renderStyles();toast('🗑 Stil silindi');
+}
+
+function openAddStyle(){
+  openEditModal(`
+    <div class="edit-title">Yeni Saç Stili</div>
+    <div class="form-group"><label class="form-label">Ad</label><input type="text" class="form-inp" id="e-sname" placeholder="Pompadour"></div>
+    <div class="form-group"><label class="form-label">Açıqlama</label><input type="text" class="form-inp" id="e-sdesc" placeholder="Qısa açıqlama"></div>
+    <div class="form-group"><label class="form-label">Badge</label><input type="text" class="form-inp" id="e-sbadge" placeholder="TREND"></div>
+    <div class="form-group"><label class="form-label">İkon (emoji)</label><input type="text" class="form-inp" id="e-sicon" placeholder="💈"></div>
+    <div class="form-group">
+      <label class="form-label">Şəkil Yüklə (tövsiyə edilir)</label>
+      <div class="img-upload-zone">
+        <input type="file" id="e-simg" accept="image/*" onchange="previewImg(event,'e-simg-prev')">
+        <div class="upload-icon">📸</div><div class="upload-txt">Saç stili şəkli</div>
+      </div>
+      <img id="e-simg-prev" style="display:none;width:100%;height:120px;object-fit:cover;border-radius:4px;margin-top:8px;border:1px solid var(--gold)">
+    </div>
+    <button class="btn-gold" onclick="saveNewStyle()">ƏLAVƏ ET</button>
+    <button class="btn-outline" onclick="closeEditModal()">Ləğv et</button>
+  `);
+}
+
+function saveNewStyle(){
+  const imgEl=document.getElementById('e-simg-prev');
+  const imgUrl=imgEl&&imgEl.style.display!=='none'?imgEl.src:'';
+  DB.styles.push({
+    id:Date.now(),
+    name:v('e-sname')||'Yeni Stil',
+    desc:v('e-sdesc')||'',
+    badge:v('e-sbadge')||'YENİ',
+    icon:v('e-sicon')||'💈',
+    gradient:'gradient-1',
+    imgUrl
+  });
+  save();renderAdminStyleList();renderStyles();closeEditModal();toast('✅ Stil əlavə edildi');
+}
+
+function editStyle(i){
+  const s=DB.styles[i];
+  openEditModal(`
+    <div class="edit-title">Stili Düzəlt</div>
+    <div class="form-group"><label class="form-label">Ad</label><input type="text" class="form-inp" id="e-sname" value="${s.name}"></div>
+    <div class="form-group"><label class="form-label">Açıqlama</label><input type="text" class="form-inp" id="e-sdesc" value="${s.desc}"></div>
+    <div class="form-group"><label class="form-label">Badge</label><input type="text" class="form-inp" id="e-sbadge" value="${s.badge}"></div>
+    <div class="form-group"><label class="form-label">İkon</label><input type="text" class="form-inp" id="e-sicon" value="${s.icon}"></div>
+    <div class="form-group">
+      <label class="form-label">Şəkil</label>
+      <div class="img-upload-zone">
+        <input type="file" id="e-simg" accept="image/*" onchange="previewImg(event,'e-simg-prev')">
+        <div class="upload-icon">📸</div><div class="upload-txt">Dəyişmək üçün seçin</div>
+      </div>
+      ${s.imgUrl?`<img id="e-simg-prev" src="${s.imgUrl}" style="width:100%;height:120px;object-fit:cover;border-radius:4px;margin-top:8px;border:1px solid var(--gold)">`:`<img id="e-simg-prev" style="display:none;width:100%;height:120px;object-fit:cover;border-radius:4px;margin-top:8px">`}
+    </div>
+    <button class="btn-gold" onclick="updateStyle(${i})">SAXLA</button>
+    <button class="btn-outline" onclick="closeEditModal()">Ləğv et</button>
+  `);
+}
+
+function updateStyle(i){
+  const imgEl=document.getElementById('e-simg-prev');
+  const imgUrl=imgEl?(imgEl.style.display!=='none'?imgEl.src:DB.styles[i].imgUrl):DB.styles[i].imgUrl;
+  DB.styles[i]={...DB.styles[i],
+    name:v('e-sname'),desc:v('e-sdesc'),badge:v('e-sbadge'),icon:v('e-sicon'),imgUrl
+  };
+  save();renderAdminStyleList();renderStyles();closeEditModal();toast('✅ Stil yeniləndi');
+}
+
+/* NOTES */
+function renderNotes(){
+  const list=document.getElementById('notes-list');
+  if(!DB.notes.length){
+    list.innerHTML='<div style="color:var(--grey);font-size:13px;text-align:center;padding:20px">Qeyd yoxdur</div>';
+    return;
+  }
+  // group by date
+  const byDate={};
+  DB.notes.forEach(n=>{if(!byDate[n.date])byDate[n.date]=[];byDate[n.date].push(n)});
+  list.innerHTML=Object.keys(byDate).sort((a,b)=>b.localeCompare(a)).map(d=>`
+    <div class="note-day">
+      <div class="note-day-head">
+        <div class="note-day-label">${d}</div>
+        <button class="abtn danger" onclick="deleteNotesByDate('${d}')">Sil</button>
+      </div>
+      ${byDate[d].map((n,i)=>`<div class="note-item"><div class="note-dot"></div><div style="flex:1">${n.text}</div><button class="abtn danger" style="font-size:10px;padding:3px 8px" onclick="deleteNote('${n.id}')">✕</button></div>`).join('')}
+    </div>`).join('');
+}
+
+function openAddNote(){
+  const today=new Date().toISOString().slice(0,10);
+  openEditModal(`
+    <div class="edit-title">Yeni Qeyd</div>
+    <div class="form-group"><label class="form-label">Tarix</label><input type="date" class="form-inp" id="e-ndate" value="${today}"></div>
+    <div class="form-group"><label class="form-label">Qeyd</label><textarea class="form-ta" id="e-ntext" placeholder="Məsələn: Saat 14:00 Rauf müştəri gəlir..."></textarea></div>
+    <button class="btn-gold" onclick="saveNote()">ƏLAVƏ ET</button>
+    <button class="btn-outline" onclick="closeEditModal()">Ləğv et</button>
+  `);
+}
+
+function saveNote(){
+  const text=v('e-ntext');const date=v('e-ndate');
+  if(!text||!date){toast('⚠️ Mətn və tarix daxil edin');return}
+  DB.notes.push({id:'n'+Date.now(),date,text});
+  save();renderNotes();closeEditModal();toast('✅ Qeyd əlavə edildi');
+}
+
+function deleteNote(id){
+  DB.notes=DB.notes.filter(n=>n.id!==id);save();renderNotes();toast('🗑 Qeyd silindi');
+}
+
+function deleteNotesByDate(d){
+  DB.notes=DB.notes.filter(n=>n.date!==d);save();renderNotes();toast('🗑 Qeydlər silindi');
+}
+
+/* HOURS */
+function renderHoursEditor(){
+  const ed=document.getElementById('hours-editor');
+  ed.innerHTML=DB.hours.map((h,i)=>`
+    <div class="hour-row">
+      <div class="hour-day">${h.day}</div>
+      <input type="time" class="hour-inp" id="hf-${i}" value="${h.from||'09:00'}" ${!h.open?'disabled':''}>
+      <span style="color:var(--grey);font-size:12px;flex-shrink:0">–</span>
+      <input type="time" class="hour-inp" id="ht-${i}" value="${h.to||'20:00'}" ${!h.open?'disabled':''}>
+      <button class="hour-toggle ${h.open?'on':''}" id="htog-${i}" onclick="toggleHour(${i})"></button>
+    </div>`).join('');
+}
+
+function toggleHour(i){
+  DB.hours[i].open=!DB.hours[i].open;
+  const tog=document.getElementById('htog-'+i);
+  const hf=document.getElementById('hf-'+i);
+  const ht=document.getElementById('ht-'+i);
+  tog.classList.toggle('on',DB.hours[i].open);
+  hf.disabled=!DB.hours[i].open;
+  ht.disabled=!DB.hours[i].open;
+}
+
+function saveHours(){
+  DB.hours.forEach((h,i)=>{
+    h.from=document.getElementById('hf-'+i).value;
+    h.to=document.getElementById('ht-'+i).value;
+  });
+  save();toast('✅ İş saatları saxlanıldı');
+}
+
+/* SETTINGS */
+function loadAdminSettings(){
+  const s=DB.settings;
+  const fields={name:'set-name',sub:'set-sub',addr:'set-addr',phone:'set-phone',wa:'set-wa',ig:'set-ig',bname:'set-bname',btitle:'set-btitle',bbio:'set-bbio',exp:'set-exp',cust:'set-cust',rate:'set-rate'};
+  Object.entries(fields).forEach(([k,id])=>{const el=document.getElementById(id);if(el)el.value=s[k]||''});
+  if(s.avatarUrl){
+    const prev=document.getElementById('avatar-preview');
+    prev.src=s.avatarUrl;prev.style.display='block';
+  }
+}
+
+function saveSettings(){
+  const pw=v('set-pw');const pw2=v('set-pw2');
+  if(pw&&pw!==pw2){toast('❌ Şifrələr uyğun gəlmir');return}
+  const fields={name:'set-name',sub:'set-sub',addr:'set-addr',phone:'set-phone',wa:'set-wa',ig:'set-ig',bname:'set-bname',btitle:'set-btitle',bbio:'set-bbio',exp:'set-exp',cust:'set-cust',rate:'set-rate'};
+  Object.entries(fields).forEach(([k,id])=>{DB.settings[k]=v(id)||DB.settings[k]});
+  if(pw) DB.settings.pw=pw;
+  // avatar
+  const prev=document.getElementById('avatar-preview');
+  if(prev&&prev.style.display!=='none'&&prev.src) DB.settings.avatarUrl=prev.src;
+  save();renderAbout();
+  document.getElementById('set-pw').value='';document.getElementById('set-pw2').value='';
+  toast('✅ Ayarlar saxlanıldı');
+}
+
+function handleAvatarUpload(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    const prev=document.getElementById('avatar-preview');
+    prev.src=ev.target.result;prev.style.display='block';
+  };
+  reader.readAsDataURL(file);
+}
+
+/* TELEGRAM */
+function loadTelegramSettings(){
+  document.getElementById('tg-token').value=DB.telegram.token||'';
+  document.getElementById('tg-chatid').value=DB.telegram.chatId||'';
+  updateTgStatus();
+}
+
+function updateTgStatus(){
+  const dot=document.getElementById('tg-dot');
+  const lbl=document.getElementById('tg-status-lbl');
+  if(DB.telegram.token&&DB.telegram.chatId){
+    dot.className='tg-dot ok';lbl.textContent='Qoşulub — hazırdır';
+  } else {
+    dot.className='tg-dot';lbl.textContent='Qoşulmayıb';
+  }
+}
+
+async function saveTelegram(){
+  DB.telegram.token=v('tg-token').trim();
+  DB.telegram.chatId=v('tg-chatid').trim();
+  save();updateTgStatus();
+  if(DB.telegram.token&&DB.telegram.chatId){
+    await testTelegram();
+  } else {
+    toast('⚠️ Token və Chat ID daxil edin');
+  }
+}
+
+async function testTelegram(){
+  const {token,chatId}=DB.telegram;
+  if(!token||!chatId){toast('⚠️ Token və Chat ID daxil edin');return}
+  try{
+    const r=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({chat_id:chatId,text:`✅ *BarberLux Pro* — Telegram inteqrasiyası uğurla qoşuldu! 🎉\n\nİndi rezervasiya bildirişlərini buradan alacaqsınız.`,parse_mode:'Markdown'})
+    });
+    const data=await r.json();
+    if(data.ok){toast('✅ Test mesaj göndərildi!');updateTgStatus();}
+    else{toast('❌ Xəta: '+data.description);}
+  }catch(e){toast('❌ Şəbəkə xətası');}
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════════════════════ */
+function v(id){const el=document.getElementById(id);return el?el.value:''}
+
+function previewImg(event,previewId){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const img=document.getElementById(previewId);
+    if(img){img.src=e.target.result;img.style.display='block'}
+  };
+  reader.readAsDataURL(file);
+}
+
+function triggerUpload(id){document.getElementById(id).click()}
+
+function openEditModal(html){
+  document.getElementById('edit-modal-content').innerHTML=html;
+  document.getElementById('edit-overlay').classList.add('show');
+}
+function closeEditModal(){document.getElementById('edit-overlay').classList.remove('show')}
+
+document.getElementById('edit-overlay').addEventListener('click',function(e){
+  if(e.target===this) closeEditModal();
+});
+
+/* ═══════════════════════════════════════════════════════════
+   1. SPLASH SCREEN
+═══════════════════════════════════════════════════════════ */
+window.addEventListener('load',function(){
+  setTimeout(function(){
+    const sp=document.getElementById('splash');
+    sp.classList.add('hide');
+    setTimeout(()=>{sp.style.display='none';},700);
+  },2200);
+});
+
+/* ═══════════════════════════════════════════════════════════
+   2. PARTICLE / SPARKLE CANVAS
+═══════════════════════════════════════════════════════════ */
+(function initParticles(){
+  const canvas=document.getElementById('particle-canvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  let W,H,particles=[];
+  function resize(){
+    const header=document.getElementById('cl-header');
+    W=canvas.width=header.offsetWidth;
+    H=canvas.height=header.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize',resize);
+  function Particle(){
+    this.x=Math.random()*W;
+    this.y=Math.random()*H;
+    this.r=Math.random()*1.8+.4;
+    this.vx=(Math.random()-.5)*.4;
+    this.vy=(Math.random()-.5)*.4;
+    this.alpha=Math.random()*.6+.2;
+    this.da=(Math.random()-.5)*.006;
+  }
+  for(let i=0;i<55;i++) particles.push(new Particle());
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.alpha+=p.da;
+      if(p.alpha<=0||p.alpha>=.8) p.da*=-1;
+      if(p.x<0) p.x=W; if(p.x>W) p.x=0;
+      if(p.y<0) p.y=H; if(p.y>H) p.y=0;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(201,168,76,${p.alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ═══════════════════════════════════════════════════════════
+   4. SMOOTH PAGE TRANSITIONS
+═══════════════════════════════════════════════════════════ */
+function clTab(name){
+  currentClTab=name;
+  document.querySelectorAll('#client-side .section').forEach(s=>{
+    s.classList.remove('active','fade-in');
+  });
+  document.querySelectorAll('#client-nav .nav-btn').forEach(b=>b.classList.remove('active'));
+  const sec=document.getElementById('cl-'+name);
+  if(sec){
+    sec.classList.add('active');
+    requestAnimationFrame(()=>sec.classList.add('fade-in'));
+  }
+  const tabMap={services:0,styles:1,booking:2,about:3,gallery:4};
+  const btns=document.querySelectorAll('#client-nav .nav-btn');
+  if(tabMap[name]!==undefined && btns[tabMap[name]]) btns[tabMap[name]].classList.add('active');
+  const stepTabs=['services','styles','booking'];
+  const bar=document.getElementById('step-bar');
+  if(stepTabs.includes(name)){bar.style.display='flex';updateStepBar(name);}
+  else bar.style.display='none';
+  if(name==='booking') updateBookingSummary();
+  if(name==='about') renderAbout();
+  if(name==='gallery') renderClientGallery();
+  updateCTA();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ═══════════════════════════════════════════════════════════
+   5. KONFETTI
+═══════════════════════════════════════════════════════════ */
+function launchKonfetti(){
+  const canvas=document.getElementById('konfetti-canvas');
+  canvas.style.display='block';
+  canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+  const ctx=canvas.getContext('2d');
+  const colors=['#C9A84C','#E8C96A','#fff','#FFD700','#FFA500','#ffffff'];
+  const pieces=[];
+  for(let i=0;i<140;i++){
+    pieces.push({
+      x:Math.random()*canvas.width, y:-10-Math.random()*100,
+      w:6+Math.random()*8, h:4+Math.random()*6,
+      color:colors[Math.floor(Math.random()*colors.length)],
+      rot:Math.random()*360, vx:(Math.random()-0.5)*4,
+      vy:2+Math.random()*4, vr:(Math.random()-0.5)*8, alpha:1
+    });
+  }
+  let frame=0;
+  function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    let alive=false;
+    pieces.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr;
+      if(frame>90) p.alpha-=0.012;
+      if(p.alpha>0){
+        alive=true;
+        ctx.save();
+        ctx.globalAlpha=Math.max(0,p.alpha);
+        ctx.translate(p.x+p.w/2,p.y+p.h/2);
+        ctx.rotate(p.rot*Math.PI/180);
+        ctx.fillStyle=p.color;
+        ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+        ctx.restore();
+      }
+    });
+    frame++;
+    if(alive) requestAnimationFrame(animate);
+    else{ctx.clearRect(0,0,canvas.width,canvas.height);canvas.style.display='none';}
+  }
+  animate();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   16. SERVİS AXTARIŞI
+═══════════════════════════════════════════════════════════ */
+function searchServices(q){
+  q=q.toLowerCase().trim();
+  if(!q){renderServiceList('all');return;}
+  const list=document.getElementById('services-list');
+  list.innerHTML='';
+  const filtered=DB.services.filter(s=>
+    s.name.toLowerCase().includes(q)||
+    s.desc.toLowerCase().includes(q)||
+    s.cat.toLowerCase().includes(q)
+  );
+  if(!filtered.length){
+    list.innerHTML='<div style="text-align:center;padding:30px;color:var(--grey);font-size:13px">Nəticə tapılmadı</div>';
+    return;
+  }
+  filtered.forEach(s=>{
+    const card=document.createElement('div');
+    card.className='svc-card'+(selectedSvc[s.id]?' sel':'');
+    card.innerHTML=`
+      <div class="svc-check">✓</div>
+      <div class="svc-icon">${s.imgUrl?`<img src="${s.imgUrl}">`:`<span>${s.icon}</span>`}</div>
+      <div class="svc-body">
+        <div class="svc-name">${s.name}${s.badge==='pop'?'<span class="badge badge-pop">⭐ POPULAR</span>':s.badge==='hot'?'<span class="badge badge-hot">🔥 ÇOX SATILAN</span>':s.badge==='new'?'<span class="badge badge-new">✨ YENİ</span>':''}</div>
+        <div class="svc-desc">${s.desc}</div>
+      </div>
+      <div class="svc-meta">
+        <div class="svc-price">${s.price}</div>
+        <div class="svc-unit">AZN</div>
+        <div class="svc-dur">⏱ ${s.dur} dəq</div>
+      </div>`;
+    card.onclick=()=>toggleSvc(card,s);
+    list.appendChild(card);
+  });
+}
+
+/* Floating WhatsApp button removed — WhatsApp messaging is available
+   from the admin reservation detail modal via sendWhatsAppMsg() instead. */
+
+
+/* ═══════════════════════════════════════════════════════════
+   17. COUNTDOWN TIMER
+═══════════════════════════════════════════════════════════ */
+let cdInterval=null;
+function startCountdown(dateStr,timeStr){
+  if(cdInterval) clearInterval(cdInterval);
+  const target=new Date(dateStr+'T'+timeStr+':00');
+  const wrap=document.getElementById('cd-wrap');
+  function tick(){
+    const now=new Date();
+    const diff=target-now;
+    if(diff<=0){
+      clearInterval(cdInterval);
+      wrap.style.display='none';
+      return;
+    }
+    wrap.style.display='block';
+    const h=Math.floor(diff/3600000);
+    const m=Math.floor((diff%3600000)/60000);
+    const s=Math.floor((diff%60000)/1000);
+    document.getElementById('cd-h').textContent=String(h).padStart(2,'0');
+    document.getElementById('cd-m').textContent=String(m).padStart(2,'0');
+    document.getElementById('cd-s').textContent=String(s).padStart(2,'0');
+  }
+  tick();
+  cdInterval=setInterval(tick,1000);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BOOKING SUBMIT (updated with konfetti + countdown)
+═══════════════════════════════════════════════════════════ */
+async function submitBooking(){
+  const name=document.getElementById('bk-name').value.trim();
+  const phone=document.getElementById('bk-phone').value.trim();
+  const date=document.getElementById('bk-date').value;
+  const note=document.getElementById('bk-note').value.trim();
+  if(!name){toast('⚠️ Ad Soyad daxil edin');return}
+  if(!phone){toast('⚠️ Telefon daxil edin');return}
+  if(!date){toast('⚠️ Tarix seçin');return}
+  if(!selectedTime){toast('⚠️ Vaxt seçin');return}
+  if(!Object.keys(selectedSvc).length){toast('⚠️ Xidmət seçin');return}
+
+  const ref='BL-'+Math.floor(Math.random()*9000+1000);
+  const services=Object.values(selectedSvc).map(s=>s.name).join(', ');
+  const total=Object.values(selectedSvc).reduce((a,b)=>a+b.price,0);
+  const styleName=selectedStyle?selectedStyle.name:'Seçilməyib';
+
+  const res={
+    id:ref,name,phone,date,time:selectedTime,services,
+    style:styleName,styleIcon:selectedStyle?selectedStyle.icon:'',styleImg:selectedStyle?selectedStyle.imgUrl:'',
+    total,note,status:'pending',created:new Date().toISOString()
+  };
+  if(!DB.bookedSlots[date]) DB.bookedSlots[date]=[];
+  DB.bookedSlots[date].push(selectedTime);
+  DB.reservations.unshift(res);
+  save();
+
+  document.getElementById('m-ref').textContent=ref;
+  document.getElementById('m-details').innerHTML=`
+    <div class="modal-detail-row"><span class="k">Ad</span><span>${name}</span></div>
+    <div class="modal-detail-row"><span class="k">Tarix</span><span>${date}</span></div>
+    <div class="modal-detail-row"><span class="k">Saat</span><span>${selectedTime}</span></div>
+    <div class="modal-detail-row"><span class="k">Xidmətlər</span><span>${services}</span></div>
+    <div class="modal-detail-row"><span class="k">Stil</span><span>${styleName}</span></div>
+    <div class="modal-detail-row"><span class="k">Cəmi</span><span style="color:var(--gold);font-weight:700">${total} AZN</span></div>
+  `;
+  document.getElementById('success-modal').classList.add('show');
+  launchKonfetti();
+  startCountdown(date,selectedTime);
+  await sendTelegram(res);
+}
+
+function closeSuccessModal(){
+  document.getElementById('success-modal').classList.remove('show');
+  selectedSvc={};selectedStyle=null;selectedTime=null;
+  renderServices();updateCTA();clTab('services');
+  document.getElementById('bk-name').value='';
+  document.getElementById('bk-phone').value='';
+  document.getElementById('bk-note').value='';
+}
+
+/* ═══════════════════════════════════════════════════════════
+   13. REZERVASİYA TARİXÇƏSİ
+═══════════════════════════════════════════════════════════ */
+function lookupHistory(){
+  const ph=document.getElementById('hist-phone').value.trim();
+  if(!ph){toast('⚠️ Telefon daxil edin');return;}
+  const found=DB.reservations.filter(r=>r.phone.replace(/\D/g,'').includes(ph.replace(/\D/g,'')));
+  const el=document.getElementById('history-results');
+  if(!found.length){
+    el.innerHTML='<div style="text-align:center;padding:30px;color:var(--grey);font-size:13px">Bu nömrə ilə rezervasiya tapılmadı</div>';
+    return;
+  }
+  el.innerHTML=found.map(r=>`
+    <div class="res-history-card">
+      <div class="rhc-head">
+        <div class="rhc-ref">${r.id}</div>
+        <span class="status-badge status-${r.status}">${r.status==='pending'?'GÖZLƏYİR':r.status==='done'?'TAMAMLANDI':'LƏĞV'}</span>
+      </div>
+      <div class="rhc-svc">${r.services}</div>
+      <div class="rhc-meta">📅 ${r.date} · ⏰ ${r.time} · 💰 ${r.total} AZN</div>
+      ${r.style&&r.style!=='Seçilməyib'?`<div class="rhc-meta" style="margin-top:4px">💈 ${r.style}</div>`:''}
+    </div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   14. QALEREYAlar
+═══════════════════════════════════════════════════════════ */
+let lightboxImages=[];
+let lightboxIdx=0;
+
+function handleGalleryUpload(e){
+  const files=Array.from(e.target.files);
+  if(!DB.gallery) DB.gallery=[];
+  files.forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=function(ev){
+      DB.gallery.push(ev.target.result);
+      save();
+      renderAdminGallery();
+      renderClientGallery();
+    };
+    reader.readAsDataURL(file);
+  });
+  toast('✅ '+files.length+' şəkil yükləndi');
+}
+
+function renderAdminGallery(){
+  if(!DB.gallery) DB.gallery=[];
+  const grid=document.getElementById('admin-gallery-grid');
+  if(!grid) return;
+  if(!DB.gallery.length){
+    grid.innerHTML='<div style="color:var(--grey);font-size:13px;padding:8px 0">Hələ şəkil yüklənməyib</div>';
+    return;
+  }
+  grid.innerHTML=DB.gallery.map((src,i)=>`
+    <div class="gallery-item">
+      <img src="${src}" onclick="openLightbox(${i})">
+      <button class="gallery-remove" onclick="removeGalleryImg(${i})">✕</button>
+    </div>`).join('');
+}
+
+function renderClientGallery(){
+  if(!DB.gallery) DB.gallery=[];
+  const grid=document.getElementById('client-gallery-grid');
+  const empty=document.getElementById('gallery-empty');
+  if(!grid) return;
+  if(!DB.gallery.length){
+    grid.innerHTML='';
+    if(empty) empty.style.display='block';
+    return;
+  }
+  if(empty) empty.style.display='none';
+  lightboxImages=DB.gallery;
+  grid.innerHTML=DB.gallery.map((src,i)=>`
+    <div class="gallery-item">
+      <img src="${src}" onclick="openLightbox(${i})">
+    </div>`).join('');
+}
+
+function removeGalleryImg(i){
+  DB.gallery.splice(i,1);save();
+  renderAdminGallery();renderClientGallery();
+  toast('🗑 Şəkil silindi');
+}
+
+function openLightbox(i){
+  lightboxImages=DB.gallery||[];
+  lightboxIdx=i;
+  document.getElementById('lightbox-img').src=lightboxImages[i];
+  document.getElementById('gallery-lightbox').classList.add('show');
+}
+
+function lightboxNav(dir){
+  lightboxIdx=(lightboxIdx+dir+lightboxImages.length)%lightboxImages.length;
+  document.getElementById('lightbox-img').src=lightboxImages[lightboxIdx];
+}
+
+function closeLightbox(e){
+  if(e.target===document.getElementById('gallery-lightbox'))
+    document.getElementById('gallery-lightbox').classList.remove('show');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   18. RƏY YAZMA
+═══════════════════════════════════════════════════════════ */
+let selectedStars=5;
+
+function setStar(n){
+  selectedStars=n;
+  document.querySelectorAll('.star-btn').forEach((b,i)=>{
+    b.classList.toggle('active',i<n);
+  });
+}
+// init all stars active
+(function(){setTimeout(()=>{setStar(5);},100);})();
+
+function submitReview(){
+  const name=v('rv-name').trim();
+  const service=v('rv-service').trim();
+  const text=v('rv-text').trim();
+  if(!name||!text){toast('⚠️ Ad və rəy yazın');return;}
+  if(!DB.pendingReviews) DB.pendingReviews=[];
+  DB.pendingReviews.push({
+    id:'rv'+Date.now(), name, service:service||'Ümumi',
+    stars:selectedStars, text,
+    date:new Date().toLocaleDateString('az-AZ',{day:'numeric',month:'long',year:'numeric'}),
+    approved:false
+  });
+  save();
+  document.getElementById('rv-name').value='';
+  document.getElementById('rv-service').value='';
+  document.getElementById('rv-text').value='';
+  setStar(5);
+  toast('✅ Rəyiniz göndərildi! Admin təsdiqləyəcək.');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PENDING REVIEWS ADMIN
+═══════════════════════════════════════════════════════════ */
+function renderPendingReviews(){
+  if(!DB.pendingReviews) DB.pendingReviews=[];
+  const pending=document.getElementById('pending-reviews-list');
+  const approved=document.getElementById('approved-reviews-list');
+  const pend=DB.pendingReviews.filter(r=>!r.approved);
+  const appr=DB.pendingReviews.filter(r=>r.approved);
+  pending.innerHTML=pend.length?pend.map(r=>`
+    <div class="pend-rev-card">
+      <div class="pend-rev-head">
+        <div style="font-weight:600;color:var(--cream)">${r.name}</div>
+        <div style="font-size:11px;color:var(--grey)">${r.date}</div>
+      </div>
+      <div style="color:var(--gold);font-size:13px">${'★'.repeat(r.stars)}</div>
+      <div style="font-size:13px;color:var(--grey);margin-top:4px">${r.text}</div>
+      <div class="pend-rev-actions">
+        <button class="abtn success" onclick="approveReview('${r.id}')">✓ Təsdiqlə</button>
+        <button class="abtn danger" onclick="rejectReview('${r.id}')">✕ Rədd et</button>
+      </div>
+    </div>`).join(''):'<div style="color:var(--grey);font-size:13px;padding:8px">Gözləyən rəy yoxdur</div>';
+  approved.innerHTML=appr.length?appr.map(r=>`
+    <div class="pend-rev-card" style="opacity:.7">
+      <div class="pend-rev-head"><div style="font-weight:600;color:var(--cream)">${r.name}</div><div style="font-size:11px;color:var(--grey)">${r.date}</div></div>
+      <div style="color:var(--gold);font-size:12px">${'★'.repeat(r.stars)}</div>
+      <div style="font-size:12px;color:var(--grey);margin-top:4px">${r.text}</div>
+      <button class="abtn danger" style="margin-top:8px" onclick="rejectReview('${r.id}')">Sil</button>
+    </div>`).join(''):'<div style="color:var(--grey);font-size:13px;padding:8px">Təsdiqlənmiş rəy yoxdur</div>';
+}
+
+function approveReview(id){
+  if(!DB.pendingReviews) return;
+  const r=DB.pendingReviews.find(x=>x.id===id);
+  if(!r) return;
+  r.approved=true;
+  DB.reviews.unshift({name:r.name,stars:r.stars,text:r.text,service:r.service,date:r.date});
+  save();renderPendingReviews();renderReviews();toast('✅ Rəy təsdiqləndi');
+}
+
+function rejectReview(id){
+  if(!DB.pendingReviews) return;
+  DB.pendingReviews=DB.pendingReviews.filter(x=>x.id!==id);
+  save();renderPendingReviews();toast('🗑 Rəy silindi');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   6+7. GƏLİR QRAFİKİ + TOP XİDMƏTLƏR
+═══════════════════════════════════════════════════════════ */
+function renderRevenueChart(){
+  const barsEl=document.getElementById('rev-chart-bars');
+  const labelsEl=document.getElementById('rev-chart-labels');
+  if(!barsEl) return;
+  const days=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(Date.now()-i*86400000);
+    const key=d.toISOString().slice(0,10);
+    const dayLabel=['B','BE','ÇA','Ç','CA','C','Ş'][d.getDay()];
+    const total=DB.reservations.filter(r=>r.date===key).reduce((a,r)=>a+r.total,0);
+    days.push({key,label:dayLabel,total});
+  }
+  const max=Math.max(...days.map(d=>d.total),1);
+  barsEl.innerHTML=days.map(d=>`
+    <div class="chart-bar-col">
+      <div class="chart-bar" data-val="${d.total}" style="height:${Math.max(4,(d.total/max)*110)}px"></div>
+    </div>`).join('');
+  labelsEl.innerHTML=days.map(d=>`
+    <div style="flex:1;text-align:center;font-size:10px;color:var(--grey)">${d.label}</div>`).join('');
+}
+
+function renderTopServices(){
+  const el=document.getElementById('top-svcs-list');
+  if(!el) return;
+  const counts={};
+  DB.reservations.forEach(r=>{
+    r.services.split(',').forEach(s=>{
+      const sn=s.trim();
+      counts[sn]=(counts[sn]||0)+1;
+    });
+  });
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const max=sorted[0]?sorted[0][1]:1;
+  if(!sorted.length){el.innerHTML='<div style="color:var(--grey);font-size:13px">Hələ rezervasiya yoxdur</div>';return;}
+  el.innerHTML=sorted.map(([name,cnt],i)=>`
+    <div class="top-svc-row">
+      <div class="top-rank">${i+1}</div>
+      <div class="top-bar-wrap">
+        <div class="top-bar-name">${name}</div>
+        <div class="top-bar-bg"><div class="top-bar-fill" style="width:${(cnt/max)*100}%"></div></div>
+      </div>
+      <div class="top-count">${cnt}</div>
+    </div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   11. GÜN GÖRÜNÜŞü (DAY VIEW)
+═══════════════════════════════════════════════════════════ */
+function renderDayView(){
+  const dateEl=document.getElementById('dv-date');
+  const date=dateEl?dateEl.value:new Date().toISOString().slice(0,10);
+  const slots=['09:00','09:30','10:00','10:30','11:00','11:30','12:00','12:30','13:00','14:00','15:00','16:00','17:00','18:00','18:30','19:00'];
+  const dayRes=DB.reservations.filter(r=>r.date===date);
+  const tl=document.getElementById('day-timeline');
+  if(!tl) return;
+  tl.innerHTML='<div class="timeline-line"></div>'+slots.map(t=>{
+    const res=dayRes.find(r=>r.time===t);
+    return `<div class="tl-item ${res?'occupied':''}">
+      <div class="tl-time">${t}</div>
+      <div class="tl-dot"></div>
+      ${res
+        ?`<div class="tl-name">${res.name}</div><div class="tl-svc">${res.services.split(',')[0].trim()} · ${res.total} AZN</div>`
+        :'<div class="tl-svc" style="color:var(--grey2)">Boş</div>'
+      }
+    </div>`;
+  }).join('');
+  renderRevenueChart();
+  renderTopServices();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   9. AY FİLTRİ
+═══════════════════════════════════════════════════════════ */
+let activeMonth='all';
+
+function buildMonthFilter(){
+  const wrap=document.getElementById('month-filter-wrap');
+  if(!wrap) return;
+  const months=[...new Set(DB.reservations.map(r=>r.date.slice(0,7)))].sort((a,b)=>b.localeCompare(a));
+  wrap.innerHTML='<button class="mf-btn active" onclick="filterByMonth(\'all\',this)">Hamısı</button>'+
+    months.map(m=>{
+      const [y,mo]=m.split('-');
+      const names=['','Yanvar','Fevral','Mart','Aprel','May','İyun','İyul','Avqust','Sentyabr','Oktyabr','Noyabr','Dekabr'];
+      return `<button class="mf-btn" onclick="filterByMonth('${m}',this)">${names[parseInt(mo)]} ${y}</button>`;
+    }).join('');
+}
+
+function filterByMonth(m,btn){
+  activeMonth=m;
+  document.querySelectorAll('.mf-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderReservationsTable();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   10. REZERVASİYA DETALI MODAL
+═══════════════════════════════════════════════════════════ */
+let currentDetailIdx=null;
+
+function openResDetail(i){
+  currentDetailIdx=i;
+  const r=DB.reservations[i];
+  document.getElementById('res-detail-body').innerHTML=`
+    <div class="res-detail-section">
+      <div class="res-detail-label">ŞƏXS</div>
+      <div style="font-size:16px;font-weight:600;color:var(--white)">${r.name}</div>
+      <div style="font-size:13px;color:var(--grey);margin-top:2px">${r.phone}</div>
+    </div>
+    <div class="res-detail-section">
+      <div class="res-detail-label">TARIX & SAAT</div>
+      <div style="font-size:14px;color:var(--cream)">${r.date} · ${r.time}</div>
+    </div>
+    <div class="res-detail-section">
+      <div class="res-detail-label">XİDMƏTLƏR</div>
+      <div style="font-size:13px;color:var(--cream)">${r.services}</div>
+    </div>
+    ${r.style&&r.style!=='Seçilməyib'?`<div class="res-detail-section">
+      <div class="res-detail-label">SEÇİLEN STİL</div>
+      <div style="font-size:14px;color:var(--cream)">${r.styleIcon||''} ${r.style}</div>
+    </div>`:''}
+    ${r.note?`<div class="res-detail-section">
+      <div class="res-detail-label">QEYD</div>
+      <div style="font-size:13px;color:var(--grey)">${r.note}</div>
+    </div>`:''}
+    <div class="res-detail-section">
+      <div class="res-detail-label">CƏMİ</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--gold)">${r.total} AZN</div>
+    </div>
+    <div style="margin-top:4px">
+      <span class="status-badge status-${r.status}">${r.status==='pending'?'GÖZLƏYİR':r.status==='done'?'TAMAMLANDI':'LƏĞV EDİLDİ'}</span>
+    </div>
+  `;
+  document.getElementById('res-detail-overlay').classList.add('show');
+}
+
+function resDetailAction(status){
+  if(currentDetailIdx===null) return;
+  const old=DB.reservations[currentDetailIdx].status;
+  DB.reservations[currentDetailIdx].status=status;
+  save();
+  // Telegram status notification
+  if(status!==old) sendStatusTelegram(DB.reservations[currentDetailIdx],status);
+  document.getElementById('res-detail-overlay').classList.remove('show');
+  renderReservationsTable();
+  renderOverview();
+  toast(status==='done'?'✅ Tamamlandı olaraq işarələndi':'❌ Ləğv edildi');
+}
+
+function sendWhatsAppMsg(){
+  if(currentDetailIdx===null) return;
+  const r=DB.reservations[currentDetailIdx];
+  const num=r.phone.replace(/\D/g,'');
+  const msg=encodeURIComponent(`Salam ${r.name}! BarberLux-dan bildiriş:\n\n📅 Tarix: ${r.date}\n⏰ Saat: ${r.time}\n✂️ Xidmət: ${r.services}\n💰 Cəmi: ${r.total} AZN\n\nSizi gözləyirik! 💈`);
+  window.open(`https://wa.me/${num}?text=${msg}`,'_blank');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   20. STATUS DƏYİŞDİKDƏ TELEGRAM BİLDİRİŞ
+═══════════════════════════════════════════════════════════ */
+async function sendStatusTelegram(res,newStatus){
+  const {token,chatId}=DB.telegram;
+  if(!token||!chatId) return;
+  const label=newStatus==='done'?'✅ TAMAMLANDI':'❌ LƏĞV EDİLDİ';
+  const msg=`${label}\n\n🔖 *${res.id}* — ${res.name}\n📅 ${res.date} · ⏰ ${res.time}\n✂️ ${res.services}\n💰 ${res.total} AZN`;
+  try{
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({chat_id:chatId,text:msg,parse_mode:'Markdown'})
+    });
+  }catch(e){}
+}
+
+/* ═══════════════════════════════════════════════════════════
+   8. STATUS DƏYİŞDİRMƏ (table)
+═══════════════════════════════════════════════════════════ */
+function changeStatus(i,st){
+  const old=DB.reservations[i].status;
+  DB.reservations[i].status=st;
+  save();
+  if(st!==old) sendStatusTelegram(DB.reservations[i],st);
+  renderReservationsTable();renderOverview();
+  toast(st==='done'?'✅ Tamamlandı':'❌ Ləğv edildi');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RES TABLE (updated with month filter + detail click)
+═══════════════════════════════════════════════════════════ */
+function renderReservationsTable(){
+  buildMonthFilter();
+  let list=DB.reservations;
+  if(activeMonth!=='all') list=list.filter(r=>r.date.startsWith(activeMonth));
+  const tbody=document.getElementById('res-tbody');
+  if(!tbody) return;
+  if(!list.length){
+    tbody.innerHTML='<tr><td colspan="10" style="text-align:center;color:var(--grey);padding:20px">Rezervasiya yoxdur</td></tr>';
+    return;
+  }
+  tbody.innerHTML=list.map((r,i)=>{
+    const realIdx=DB.reservations.indexOf(r);
+    return `<tr style="cursor:pointer" onclick="openResDetail(${realIdx})">
+      <td style="color:var(--gold);font-family:'Bebas Neue',sans-serif">${r.id}</td>
+      <td><span class="name">${r.name}</span></td>
+      <td>${r.phone}</td>
+      <td>${r.date}</td>
+      <td>${r.time}</td>
+      <td style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.services}</td>
+      <td>${r.style||'—'}</td>
+      <td style="color:var(--gold);font-family:'Bebas Neue',sans-serif">${r.total} AZN</td>
+      <td><span class="status-badge status-${r.status}">${r.status==='pending'?'GÖZLƏYİR':r.status==='done'?'TAMAMLANDI':'LƏĞV'}</span></td>
+      <td onclick="event.stopPropagation()">
+        <div style="display:flex;gap:4px">
+          <button class="abtn success" onclick="changeStatus(${realIdx},'done')">✓</button>
+          <button class="abtn danger" onclick="deleteRes(${realIdx})">✕</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   12. CSV EXPORT
+═══════════════════════════════════════════════════════════ */
+function exportCSV(){
+  let list=DB.reservations;
+  if(activeMonth!=='all') list=list.filter(r=>r.date.startsWith(activeMonth));
+  if(!list.length){toast('⚠️ İxrac üçün məlumat yoxdur');return;}
+  const header='ID,Ad,Telefon,Tarix,Saat,Xidmətlər,Stil,Cəmi,Status,Qeyd';
+  const rows=list.map(r=>[r.id,r.name,r.phone,r.date,r.time,`"${r.services}"`,r.style||'',r.total,r.status,`"${r.note||''}"`].join(','));
+  const csv=[header,...rows].join('\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`BarberLux_${activeMonth==='all'?'Hamisi':activeMonth}.csv`;
+  a.click();URL.revokeObjectURL(url);
+  toast('✅ CSV yükləndi');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   22. PRINT
+═══════════════════════════════════════════════════════════ */
+function printDayView(){
+  const dateEl=document.getElementById('dv-date');
+  const date=dateEl?dateEl.value:new Date().toISOString().slice(0,10);
+  const dayRes=DB.reservations.filter(r=>r.date===date);
+  const pa=document.getElementById('print-area');
+  pa.innerHTML=`
+    <div class="print-header">BarberLux — ${date} Günün Rezervasiyaları</div>
+    ${dayRes.map(r=>`<div class="print-row">
+      <b>${r.time}</b><span>${r.name}</span><span>${r.phone}</span><span>${r.services}</span><span>${r.total} AZN</span>
+    </div>`).join('')||'<div style="color:#999;text-align:center;padding:20px">Bu gün üçün rezervasiya yoxdur</div>'}
+    <div style="margin-top:16px;font-size:11px;color:#999">BarberLux Pro · Çap tarixi: ${new Date().toLocaleString('az-AZ')}</div>
+  `;
+  window.print();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   23. KEYBOARD SHORTCUTS
+═══════════════════════════════════════════════════════════ */
+document.addEventListener('keydown',function(e){
+  const inInput=e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA';
+  if(e.key==='Escape'){
+    closeEditModal();
+    document.getElementById('res-detail-overlay').classList.remove('show');
+    document.getElementById('gallery-lightbox').classList.remove('show');
+    document.getElementById('success-modal').classList.remove('show');
+    return;
+  }
+  if(e.key==='?'&&!inInput){
+    document.getElementById('kbd-hint').classList.toggle('show');
+    return;
+  }
+  if((e.ctrlKey||e.metaKey)&&!inInput){
+    if(e.key==='n'||e.key==='N'){e.preventDefault();clTab('booking');}
+    if(e.key==='s'||e.key==='S'){e.preventDefault();if(adminLoggedIn){saveSettings();toast('💾 Saxlanıldı');}}
+    if(e.key==='p'||e.key==='P'){e.preventDefault();if(adminLoggedIn) printDayView();}
+  }
+});
+
+/* ═══════════════════════════════════════════════════════════
+   ADMIN TAB ROUTING (updated)
+═══════════════════════════════════════════════════════════ */
+function adminTab(name){
+  document.querySelectorAll('.asec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.atab').forEach(b=>b.classList.remove('active'));
+  const sec=document.getElementById('asec-'+name);
+  if(sec) sec.classList.add('active');
+  const tabMap={overview:0,reservations:1,services:2,styles:3,notes:4,hours:5,settings:6,telegram:7,gallery:8,pendrev:9,dayview:10};
+  const atabs=document.querySelectorAll('.atab');
+  if(tabMap[name]!==undefined && atabs[tabMap[name]]) atabs[tabMap[name]].classList.add('active');
+  if(name==='overview'){renderOverview();}
+  if(name==='reservations'){renderReservationsTable();}
+  if(name==='gallery'){renderAdminGallery();}
+  if(name==='pendrev'){renderPendingReviews();}
+  if(name==='dayview'){
+    const dvd=document.getElementById('dv-date');
+    if(dvd&&!dvd.value) dvd.value=new Date().toISOString().slice(0,10);
+    renderDayView();
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   21. PWA SERVICE WORKER
+═══════════════════════════════════════════════════════════ */
+if('serviceWorker' in navigator){
+  const swCode=`
+    const CACHE='barberlux-v1';
+    self.addEventListener('install',e=>{
+      e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./',self.location.pathname])));
+    });
+    self.addEventListener('fetch',e=>{
+      e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('./'))));
+    });
+  `;
+  const blob=new Blob([swCode],{type:'application/javascript'});
+  const swUrl=URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(()=>{});
+}
+
+// PWA install prompt
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredPrompt=e;
+  // Show install button in about tab
+  const existing=document.getElementById('pwa-install-btn');
+  if(!existing){
+    const btn=document.createElement('button');
+    btn.id='pwa-install-btn';
+    btn.className='btn-gold';
+    btn.style.marginTop='12px';
+    btn.textContent='📱 Ana Ekrana Əlavə Et (PWA)';
+    btn.onclick=function(){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null;btn.remove();});};
+    const about=document.getElementById('cl-about');
+    if(about) about.appendChild(btn);
+  }
+});
+
+/* ═══════════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════════ */
+(function init(){
+  if(!DB.gallery) DB.gallery=[];
+  if(!DB.pendingReviews) DB.pendingReviews=[];
+  renderServices();
+  updateCTA();
+  clTab('services');
+  document.getElementById('step-bar').style.display='flex';
+  updateStepBar('services');
+  // set today for day view
+  const dvd=document.getElementById('dv-date');
+  if(dvd) dvd.value=new Date().toISOString().slice(0,10);
+  // check if there's a previous countdown
+  const lastRes=DB.reservations.find(r=>r.status==='pending');
+  if(lastRes){
+    startCountdown(lastRes.date,lastRes.time);
+  }
+  // open admin login if URL ends in #admin
+  checkAdminHash();
+})();
+</script>
+</body>
+</html>
